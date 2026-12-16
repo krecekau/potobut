@@ -1283,6 +1283,38 @@
             }
         }
 
+        async function fetchAiCaptionFromGemini(sampleCanvas) {
+            try {
+                const smallCanvas = document.createElement('canvas');
+                smallCanvas.width = 320;
+                smallCanvas.height = 240;
+                smallCanvas.getContext('2d').drawImage(sampleCanvas, 0, 0, 320, 240);
+                const compressedBase64 = smallCanvas.toDataURL('image/jpeg', 0.65);
+
+                const res = await fetch(appConfig.gasUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: backendPayload({
+                        action: 'ai_caption',
+                        image: compressedBase64,
+                        lang: currentLang
+                    })
+                });
+                const data = await res.json();
+                if (data.caption) {
+                    appConfig.aiCaption = data.caption.toUpperCase();
+                    const wishCard = document.getElementById('ai-wish-card');
+                    const wishBadge = document.getElementById('ai-wish-badge');
+                    const wishText = document.getElementById('ai-wish-text');
+                    wishBadge.textContent = t('personalNoteLabel');
+                    wishText.textContent = `"${data.caption}"`;
+                    wishCard.classList.remove('hidden');
+                }
+            } catch (err) {
+                console.warn("AI caption fallback:", err);
+            }
+        }
+
         // ENGINE PEREKAM LIVE MOTION (COVER-CROP + EKSTENSI & KECEPATAN AKURAT - BUG #7, #8, #13, #14)
         function startLiveMotionRecording() {
             motionRecordedChunks = [];
@@ -1897,6 +1929,9 @@
                 const data = await res.json();
                 if (data.wish) {
                     wishInput.value = data.wish;
+                    if (data.status === 'fallback' && data.debug) {
+                        showToast("Gemini Info: " + data.debug);
+                    }
                 }
             } catch (e) {
                 wishInput.value = currentLang === 'en'
