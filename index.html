@@ -17,11 +17,15 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <style>
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: #faf7f2;
             color: #2c2520;
-            overflow-x: hidden;
         }
         .font-serif-wedding {
             font-family: 'Cormorant Garamond', serif;
@@ -72,32 +76,32 @@
     <!-- OVERLAY FLASH LAYAR -->
     <div id="flash-overlay" class="fixed inset-0 bg-white pointer-events-none opacity-0 z-50"></div>
 
-    <!-- TOAST NOTIFICATION -->
-    <div id="toast-banner" class="fixed bottom-6 right-6 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
-        <div class="bg-stone-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-stone-700 flex items-center gap-3 text-sm font-medium">
+    <!-- TOAST NOTIFICATION (ADAPTIF MOBILE & DESKTOP) -->
+    <div id="toast-banner" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+        <div class="bg-stone-900 text-white px-4 py-3.5 rounded-2xl shadow-2xl border border-stone-700 flex items-center gap-3 text-xs sm:text-sm font-medium max-w-md mx-auto sm:mx-0">
             <i data-lucide="sparkles" class="w-4 h-4 text-amber-400 shrink-0"></i>
-            <span id="toast-message">Notification</span>
+            <span id="toast-message" class="leading-snug">Notification</span>
         </div>
     </div>
 
-    <!-- HEADER COMPACT KIOSK & NAVIGATION -->
-    <header class="w-full bg-white/95 backdrop-blur-md border-b border-amber-900/10 px-5 py-3 sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+    <!-- HEADER COMPACT KIOSK & NAVIGATION (ALL-DEVICE FRIENDLY) -->
+    <header class="w-full bg-white/95 backdrop-blur-md border-b border-amber-900/10 px-3 sm:px-5 py-2.5 sm:py-3 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-3">
             <!-- Brand & Home -->
-            <div class="flex items-center gap-3 cursor-pointer" onclick="goToWelcomeScreen()">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-800 to-amber-600 text-white flex items-center justify-center shadow-sm">
-                    <i data-lucide="camera" class="w-5 h-5"></i>
+            <div class="flex items-center gap-2.5 sm:gap-3 cursor-pointer min-w-0" onclick="goToWelcomeScreen()">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-amber-800 to-amber-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <i data-lucide="camera" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                 </div>
-                <div>
-                    <h1 class="font-serif-wedding text-xl font-bold text-stone-900 leading-none">
+                <div class="min-w-0">
+                    <h1 class="font-serif-wedding text-lg sm:text-xl font-bold text-stone-900 leading-none truncate">
                         Lumina <span class="text-amber-800">Photobox</span>
                     </h1>
-                    <p id="header-event-subtitle" class="text-[11px] text-stone-500 mt-0.5">Kevin & Lala • 19 Dec 2026</p>
+                    <p id="header-event-subtitle" class="text-[10px] sm:text-[11px] text-stone-500 mt-0.5 truncate">Kevin & Lala • 19 Dec 2026</p>
                 </div>
             </div>
 
-            <!-- Step Progress Indicator -->
-            <div id="kiosk-stepper" class="hidden md:flex items-center gap-2 bg-stone-100 px-3 py-1.5 rounded-full text-xs font-semibold">
+            <!-- Step Progress Indicator (Desktop) -->
+            <div id="kiosk-stepper" class="hidden xl:flex items-center gap-2 bg-stone-100 px-3 py-1.5 rounded-full text-xs font-semibold">
                 <span id="step-pill-1" class="px-3 py-1 rounded-full bg-amber-900 text-white transition">1. Paket & Frame</span>
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-stone-400"></i>
                 <span id="step-pill-pay" class="px-3 py-1 rounded-full text-stone-500 transition">2. Pembayaran QRIS</span>
@@ -107,108 +111,108 @@
                 <span id="step-pill-3" class="px-3 py-1 rounded-full text-stone-500 transition">4. Hasil & Unduh</span>
             </div>
 
-            <!-- Right Controls -->
-            <div class="flex items-center gap-2">
-                <span id="kiosk-timer-badge" class="hidden items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">
+            <!-- Right Controls (Touch Target Minimal 40px) -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <span id="kiosk-timer-badge" class="hidden items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold bg-rose-100 text-rose-800">
                     <i data-lucide="timer" class="w-3.5 h-3.5"></i>
                     <span id="kiosk-timer-text">75s</span>
                 </span>
 
-                <button id="btn-back-gallery" onclick="backToFrameGallery()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-950 transition">
-                    <i data-lucide="grid" class="w-3.5 h-3.5"></i>
-                    <span data-i18n="changeFrameBtn">Pilih Paket</span>
+                <button id="btn-back-gallery" onclick="backToFrameGallery()" class="hidden items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-950 transition">
+                    <i data-lucide="grid" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline" data-i18n="changeFrameBtn">Pilih Paket</span>
                 </button>
 
-                <button onclick="openLegalModal('tnc')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition">
+                <button onclick="openLegalModal('tnc')" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition">
                     <i data-lucide="file-text" class="w-3.5 h-3.5 text-amber-800"></i>
                     <span>S&K</span>
                 </button>
 
-                <button onclick="openLegalModal('contact')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition">
+                <button onclick="openLegalModal('contact')" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition">
                     <i data-lucide="phone" class="w-3.5 h-3.5 text-amber-800"></i>
                     <span>Kontak</span>
                 </button>
 
-                <button onclick="openWeddingWall()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-900 hover:bg-black text-white transition">
-                    <i data-lucide="tv" class="w-3.5 h-3.5 text-amber-300"></i>
-                    <span class="hidden md:inline" data-i18n="weddingWallBtn">Galeri</span>
+                <button onclick="openWeddingWall()" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-stone-900 hover:bg-black active:scale-95 text-white transition">
+                    <i data-lucide="tv" class="w-4 h-4 text-amber-300"></i>
+                    <span class="hidden sm:inline" data-i18n="weddingWallBtn">Galeri</span>
                 </button>
 
-                <button onclick="toggleLanguage()" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-extrabold transition">
+                <button onclick="toggleLanguage()" class="px-3 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 active:scale-95 text-stone-800 text-xs font-extrabold transition min-w-[40px]">
                     <span id="lang-label">ID</span>
                 </button>
 
-                <button onclick="requestOpenSettings()" class="p-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 transition" title="Pengaturan Admin">
+                <button onclick="requestOpenSettings()" class="p-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 active:scale-95 text-stone-700 transition min-w-[40px] min-h-[40px] flex items-center justify-center" title="Pengaturan Admin">
                     <i data-lucide="settings" class="w-4 h-4"></i>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- SCREEN 0: LANDING & DESKRIPSI LAYANAN JASA (KRITERIA MIDTRANS) -->
-    <section id="step-welcome" class="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-8 max-w-5xl mx-auto">
-        <div class="text-center max-w-3xl mx-auto">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100/90 text-amber-950 text-xs font-bold uppercase tracking-widest mb-4 border border-amber-300/60">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                <span id="welcome-price-badge">LAYANAN DIGITAL PHOTOBOX • MULAI IDR 25.000 / SESI</span>
+    <!-- SCREEN 0: LANDING & DESKRIPSI LAYANAN JASA (RESPONSIF MOBILE - TABLET - DESKTOP) -->
+    <section id="step-welcome" class="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-6 sm:py-10 max-w-5xl w-full mx-auto">
+        <div class="text-center max-w-3xl mx-auto w-full">
+            <div class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-amber-100/90 text-amber-950 text-[10px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest mb-4 border border-amber-300/60 max-w-full">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
+                <span id="welcome-price-badge" class="truncate">LAYANAN DIGITAL PHOTOBOX • MULAI IDR 25.000 / SESI</span>
             </div>
 
-            <h2 class="font-serif-wedding text-4xl sm:text-6xl font-bold text-stone-900 leading-tight">
+            <h2 class="font-serif-wedding text-3xl sm:text-5xl md:text-6xl font-bold text-stone-900 leading-tight">
                 Lumina <span class="italic text-amber-800">Interactive Photobox</span>
             </h2>
-            <p id="welcome-couple-text" class="text-sm sm:text-base text-stone-600 mt-3 leading-relaxed">
+            <p id="welcome-couple-text" class="text-xs sm:text-base text-stone-600 mt-3 leading-relaxed px-1">
                 Layanan mandiri (self-service) studio foto digital untuk acara pernikahan & event. Pilih paket frame eksklusif, lakukan pembayaran QRIS instan dalam mata uang Rupiah (IDR), dan dapatkan file Foto Resolusi 2K, Animated GIF, serta Video HD langsung ke perangkat Anda.
             </p>
 
             <!-- Big Touch Start Button -->
-            <div class="mt-7 mb-10 relative inline-block">
-                <button onclick="enterFrameSelection()" class="pulse-ring relative px-10 py-4 rounded-full bg-gradient-to-r from-amber-800 via-amber-900 to-stone-950 hover:scale-105 active:scale-95 text-white font-extrabold text-base sm:text-lg tracking-wide shadow-2xl transition duration-200 flex items-center gap-3 mx-auto">
+            <div class="mt-6 sm:mt-7 mb-8 sm:mb-10 relative inline-block w-full sm:w-auto">
+                <button onclick="enterFrameSelection()" class="pulse-ring relative w-full sm:w-auto justify-center px-6 sm:px-10 py-4 rounded-full bg-gradient-to-r from-amber-800 via-amber-900 to-stone-950 hover:scale-105 active:scale-95 text-white font-extrabold text-sm sm:text-lg tracking-wide shadow-2xl transition duration-200 flex items-center gap-3 mx-auto">
                     <span data-i18n="tapToStartBtn">PILIH PAKET & MULAI SESI</span>
-                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    <i data-lucide="arrow-right" class="w-5 h-5 shrink-0"></i>
                 </button>
             </div>
         </div>
 
-        <!-- Katalog Paket & Harga Jelas dalam IDR (Kriteria 1 & 4 Midtrans) -->
-        <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-5 text-left">
-            <div class="bg-white rounded-3xl p-6 border border-amber-900/15 shadow-sm flex flex-col justify-between">
+        <!-- Katalog Paket & Harga Jelas dalam IDR -->
+        <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 text-left">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-amber-900/15 shadow-sm flex flex-col justify-between">
                 <div>
-                    <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-950 text-[11px] font-extrabold uppercase">Paket 01 • Strip 3 Pose</span>
-                        <span id="card-price-strip" class="text-lg font-extrabold text-amber-900">IDR 25.000</span>
+                        <span id="card-price-strip" class="text-base sm:text-lg font-extrabold text-amber-900">IDR 25.000</span>
                     </div>
-                    <h3 class="font-serif-wedding text-2xl font-bold text-stone-900">Smart Adaptive Photo Strip (1200 × 3600 px)</h3>
+                    <h3 class="font-serif-wedding text-xl sm:text-2xl font-bold text-stone-900">Smart Adaptive Photo Strip (1200 × 3600 px)</h3>
                     <p class="text-xs text-stone-600 mt-1.5 leading-relaxed">
                         Sesi pemotretan 3 pose beruntun dengan penghitung waktu mundur otomatis, filter warna studio, dan bingkai tema acara yang menyesuaikan warna busana secara otomatis.
                     </p>
                     <ul class="mt-3 space-y-1.5 text-xs text-stone-700">
-                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> 1 File Digital Photo Strip 2K Ultra-HD (PNG/JPG)</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> 1 File Animated GIF & 1 Video Live Motion HD</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> Unduh instan via QR Code & pengiriman Email otomatis</li>
+                        <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i> <span>1 File Digital Photo Strip 2K Ultra-HD (PNG/JPG)</span></li>
+                        <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i> <span>1 File Animated GIF & 1 Video Live Motion HD</span></li>
+                        <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i> <span>Unduh instan via QR Code & pengiriman Email otomatis</span></li>
                     </ul>
                 </div>
-                <button onclick="enterFrameSelection('strip3')" class="mt-5 w-full py-3 rounded-xl bg-stone-900 hover:bg-amber-800 text-white text-xs font-bold transition">
+                <button onclick="enterFrameSelection('strip3')" class="mt-5 w-full py-3.5 rounded-2xl bg-stone-900 hover:bg-amber-800 active:scale-[0.99] text-white text-xs sm:text-sm font-bold transition">
                     Pesan Paket Strip (IDR 25.000) →
                 </button>
             </div>
 
-            <div class="bg-white rounded-3xl p-6 border border-amber-900/15 shadow-sm flex flex-col justify-between">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-amber-900/15 shadow-sm flex flex-col justify-between">
                 <div>
-                    <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-950 text-[11px] font-extrabold uppercase">Paket 02 • Kartu 4R (2 Pose)</span>
-                        <span id="card-price-card2" class="text-lg font-extrabold text-amber-900">IDR 25.000</span>
+                        <span id="card-price-card2" class="text-base sm:text-lg font-extrabold text-amber-900">IDR 25.000</span>
                     </div>
-                    <h3 class="font-serif-wedding text-2xl font-bold text-stone-900">Luxury Postcard 4R Edition (2400 × 3600 px)</h3>
+                    <h3 class="font-serif-wedding text-xl sm:text-2xl font-bold text-stone-900">Luxury Postcard 4R Edition (2400 × 3600 px)</h3>
                     <p class="text-xs text-stone-600 mt-1.5 leading-relaxed">
                         Sesi pemotretan 2 pose format lebar (landscape) resolusi cetak tinggi 4R, dilengkapi pilihan frame custom acara dan fitur ulang jepretan (retake) per slot foto.
                     </p>
                     <ul class="mt-3 space-y-1.5 text-xs text-stone-700">
-                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> 1 File Digital Kartu 4R 2K Ultra-HD siap cetak</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> 1 File Animated GIF & 1 Video Live Motion HD</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> Dukungan Buku Tamu Digital & Live Wedding Wall</li>
+                        <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i> <span>1 File Digital Kartu 4R 2K Ultra-HD siap cetak</span></li>
+                        <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i> <span>1 File Animated GIF & 1 Video Live Motion HD</span></li>
+                        <li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i> <span>Dukungan Buku Tamu Digital & Live Wedding Wall</span></li>
                     </ul>
                 </div>
-                <button onclick="enterFrameSelection('card2')" class="mt-5 w-full py-3 rounded-xl bg-stone-900 hover:bg-amber-800 text-white text-xs font-bold transition">
+                <button onclick="enterFrameSelection('card2')" class="mt-5 w-full py-3.5 rounded-2xl bg-stone-900 hover:bg-amber-800 active:scale-[0.99] text-white text-xs sm:text-sm font-bold transition">
                     Pesan Paket Kartu 4R (IDR 25.000) →
                 </button>
             </div>
@@ -216,19 +220,19 @@
     </section>
 
     <!-- SCREEN 1: PILIH DESAIN FRAME & PEMESANAN -->
-    <section id="step-frame-gallery" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <section id="step-frame-gallery" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 sm:mb-6">
             <div>
-                <h2 class="font-serif-wedding text-3xl sm:text-4xl font-bold text-stone-900" data-i18n="galleryTitle">Pilih Desain Frame & Paket</h2>
-                <p class="text-sm text-stone-500" data-i18n="gallerySubtitle">Pilih desain frame yang diinginkan untuk melanjutkan ke halaman pembayaran.</p>
+                <h2 class="font-serif-wedding text-2xl sm:text-4xl font-bold text-stone-900" data-i18n="galleryTitle">Pilih Desain Frame & Paket</h2>
+                <p class="text-xs sm:text-sm text-stone-500 mt-0.5" data-i18n="gallerySubtitle">Pilih desain frame yang diinginkan untuk melanjutkan ke halaman pembayaran.</p>
             </div>
 
-            <!-- Filter Layout Pills -->
-            <div class="flex flex-wrap items-center gap-2 bg-white p-2 rounded-2xl border border-stone-200 shadow-2xs">
-                <button onclick="filterGalleryFrames('all')" id="tab-all" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-900 text-white transition" data-i18n="tabAll">Semua</button>
-                <button onclick="filterGalleryFrames('strip3')" id="tab-strip3" class="px-4 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 transition" data-i18n="tabStrip3">Strip (3 Foto)</button>
-                <button onclick="filterGalleryFrames('card2')" id="tab-card2" class="px-4 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 transition" data-i18n="tabCard2">Kartu 4R (2 Foto)</button>
-                <button onclick="loadFramesFromDrive(true)" id="btn-refresh-frames" class="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 transition" title="Sinkronkan Frame">
+            <!-- Filter Layout Pills (Scrollable on narrow mobile) -->
+            <div class="flex items-center gap-2 bg-white p-1.5 sm:p-2 rounded-2xl border border-stone-200 shadow-2xs overflow-x-auto no-scrollbar max-w-full">
+                <button onclick="filterGalleryFrames('all')" id="tab-all" class="shrink-0 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-900 text-white transition" data-i18n="tabAll">Semua</button>
+                <button onclick="filterGalleryFrames('strip3')" id="tab-strip3" class="shrink-0 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 transition" data-i18n="tabStrip3">Strip (3 Foto)</button>
+                <button onclick="filterGalleryFrames('card2')" id="tab-card2" class="shrink-0 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 transition" data-i18n="tabCard2">Kartu 4R (2 Foto)</button>
+                <button onclick="loadFramesFromDrive(true)" id="btn-refresh-frames" class="shrink-0 p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 transition" title="Sinkronkan Frame">
                     <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -239,46 +243,46 @@
             <p class="text-sm text-stone-500 font-semibold" data-i18n="loadingFrames">Memuat koleksi frame...</p>
         </div>
 
-        <div id="frame-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        <div id="frame-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></div>
     </section>
 
-    <!-- SCREEN 1.5: PEMBAYARAN QRIS DI DALAM HALAMAN YANG SAMA (KRITERIA 5 MIDTRANS: TIDAK REDIRECT KE WEB LAIN) -->
-    <section id="step-qris-payment" class="hidden flex-1 max-w-lg w-full mx-auto px-4 py-8 flex flex-col justify-center">
-        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-amber-900/10 text-center">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-100 text-amber-950 text-xs font-extrabold uppercase tracking-wider mb-3">
+    <!-- SCREEN 1.5: PEMBAYARAN QRIS DI DALAM HALAMAN YANG SAMA -->
+    <section id="step-qris-payment" class="hidden flex-1 max-w-lg w-full mx-auto px-4 py-6 sm:py-8 flex flex-col justify-center">
+        <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-xl border border-amber-900/10 text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-950 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider mb-3">
                 <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
                 <span data-i18n="qrisStepBadge">Checkout & Pembayaran QRIS (IDR)</span>
             </div>
 
-            <h2 class="font-serif-wedding text-3xl font-bold text-stone-900" data-i18n="qrisTitle">Scan QRIS untuk Mulai</h2>
+            <h2 class="font-serif-wedding text-2xl sm:text-3xl font-bold text-stone-900" data-i18n="qrisTitle">Scan QRIS untuk Mulai</h2>
             <p id="qris-frame-label" class="text-xs text-stone-500 mt-1">Paket: Smart Adaptive Strip (3 Pose)</p>
 
             <!-- Nominal Harga dalam Rupiah (IDR) -->
             <div class="mt-4 py-3 px-4 rounded-2xl bg-amber-50 border border-amber-200">
                 <span class="block text-[11px] font-bold uppercase tracking-wider text-amber-800" data-i18n="totalPayLabel">Total Pembayaran (IDR)</span>
-                <span id="qris-amount-display" class="text-3xl font-extrabold text-amber-950">IDR 25.000</span>
+                <span id="qris-amount-display" class="text-2xl sm:text-3xl font-extrabold text-amber-950">IDR 25.000</span>
             </div>
 
             <!-- Box QRIS Code -->
-            <div class="mt-5 flex flex-col items-center justify-center">
+            <div class="mt-4 sm:mt-5 flex flex-col items-center justify-center">
                 <div id="qris-loading-spinner" class="py-12 flex flex-col items-center">
                     <div class="w-10 h-10 border-4 border-amber-200 border-t-amber-800 rounded-full animate-spin mb-2"></div>
                     <span class="text-xs text-stone-500 font-semibold">Menyiapkan kode QRIS...</span>
                 </div>
 
-                <div id="qris-qr-container" class="hidden p-4 bg-white rounded-2xl border-2 border-stone-200 shadow-inner flex flex-col items-center">
-                    <div class="flex items-center gap-2 mb-2">
+                <div id="qris-qr-container" class="hidden p-3.5 sm:p-4 bg-white rounded-2xl border-2 border-stone-200 shadow-inner flex flex-col items-center max-w-full">
+                    <div class="flex flex-wrap items-center justify-center gap-1.5 mb-2">
                         <span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black tracking-wider">QRIS</span>
-                        <span class="text-[11px] font-semibold text-stone-500">GoPay • OVO • DANA • ShopeePay • Mobile Banking</span>
+                        <span class="text-[10px] sm:text-[11px] font-semibold text-stone-500">GoPay • OVO • DANA • ShopeePay • Mobile Banking</span>
                     </div>
                     <div id="qris-code-box" class="flex items-center justify-center"></div>
-                    <img id="qris-image-direct" class="hidden w-56 h-56 object-contain" alt="QRIS Code">
-                    <p id="qris-order-id" class="text-[10px] text-stone-400 font-mono mt-2">ORDER: -</p>
+                    <img id="qris-image-direct" class="hidden w-48 h-48 sm:w-56 sm:h-56 object-contain" alt="QRIS Code">
+                    <p id="qris-order-id" class="text-[10px] text-stone-400 font-mono mt-2 break-all">ORDER: -</p>
                 </div>
             </div>
 
-            <!-- Persetujuan S&K Singkat sebelum/saat bayar -->
-            <p class="mt-4 text-[11px] text-stone-500">
+            <!-- Persetujuan S&K Singkat -->
+            <p class="mt-4 text-[11px] text-stone-500 leading-relaxed">
                 Dengan melakukan pembayaran, Anda menyetujui
                 <button type="button" onclick="openLegalModal('tnc')" class="text-amber-800 underline font-semibold">Syarat & Ketentuan</button>
                 serta
@@ -286,32 +290,32 @@
             </p>
 
             <!-- Status Auto-Check Polling -->
-            <div id="qris-status-pill" class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-stone-100 text-stone-700 text-xs font-semibold">
-                <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
-                <span id="qris-status-text" data-i18n="waitingPaymentText">Menunggu pembayaran... (Deteksi otomatis)</span>
+            <div id="qris-status-pill" class="mt-4 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-stone-100 text-stone-700 text-[11px] sm:text-xs font-semibold max-w-full">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping shrink-0"></span>
+                <span id="qris-status-text" class="truncate" data-i18n="waitingPaymentText">Menunggu pembayaran... (Deteksi otomatis)</span>
             </div>
 
             <!-- Tombol Kontrol QRIS -->
             <div class="mt-5 flex flex-col gap-2.5">
-                <button id="btn-simulate-paid" onclick="simulateQrisPaid()" class="hidden w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+                <button id="btn-simulate-paid" onclick="simulateQrisPaid()" class="hidden w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs font-bold transition shadow-sm">
                     ✓ Simulasi Pembayaran Berhasil (Mode Demo / Sandbox)
                 </button>
-                <button onclick="cancelQrisAndBack()" class="w-full py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-semibold transition" data-i18n="cancelPayBtn">
+                <button onclick="cancelQrisAndBack()" class="w-full py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 active:scale-[0.99] text-stone-600 text-xs font-semibold transition" data-i18n="cancelPayBtn">
                     Batal & Pilih Paket Lain
                 </button>
             </div>
         </div>
     </section>
 
-    <!-- SCREEN 2 & 3: STUDIO KAMERA INTERAKTIF & HASIL -->
-    <main id="step-booth-studio" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- SCREEN 2 & 3: STUDIO KAMERA INTERAKTIF & HASIL (ALL-DEVICE ADAPTIVE) -->
+    <main id="step-booth-studio" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
 
         <!-- KOLOM KIRI: VIEWPORT KAMERA & TOMBOL SENTUH BESAR (7 Kolom) -->
-        <div class="lg:col-span-7 flex flex-col gap-4">
+        <div class="lg:col-span-7 flex flex-col gap-3.5 sm:gap-4 w-full min-w-0">
 
             <!-- Pose Coach Bar Simpel -->
-            <div class="bg-white rounded-2xl px-4 py-3 border border-amber-900/10 shadow-2xs flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
+            <div class="bg-white rounded-2xl px-3.5 sm:px-4 py-3 border border-amber-900/10 shadow-2xs flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                     <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center shrink-0">
                         <i data-lucide="sparkles" class="w-4 h-4"></i>
                     </span>
@@ -320,44 +324,44 @@
                         <p id="pose-coach-text" class="text-xs sm:text-sm font-bold text-stone-800 truncate">Shot #1: Classic Royal Smile</p>
                     </div>
                 </div>
-                <button onclick="shufflePoseIdeas()" class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 text-xs font-bold flex items-center gap-1.5 transition">
+                <button onclick="shufflePoseIdeas()" class="shrink-0 px-3 sm:px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-950 text-xs font-bold flex items-center gap-1.5 transition">
                     <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
                     <span data-i18n="shufflePoseBtn">Acak Gaya</span>
                 </button>
             </div>
 
-            <!-- Viewport Kamera Live -->
-            <div class="relative w-full bg-stone-900 rounded-3xl overflow-hidden shadow-xl border-4 border-white aspect-[4/3] flex items-center justify-center">
+            <!-- Viewport Kamera Live (Rasio Adaptif Mobile Portrait vs Tablet/Desktop) -->
+            <div class="relative w-full bg-stone-900 rounded-3xl overflow-hidden shadow-xl border-4 border-white aspect-[4/3] max-h-[62vh] flex items-center justify-center">
                 <video id="webcam" autoplay playsinline muted class="w-full h-full object-cover transition duration-300 mirror-mode"></video>
 
                 <!-- HUD Minimalis di Atas Kamera -->
-                <div class="absolute inset-4 pointer-events-none flex flex-col justify-between">
-                    <div class="flex justify-between items-center text-white text-xs font-bold">
-                        <span id="shot-indicator" class="bg-black/50 backdrop-blur-md px-3.5 py-1.5 rounded-full">0 / 3 Foto</span>
-                        <span id="ai-status-text" class="bg-amber-900/75 backdrop-blur-md px-3.5 py-1.5 rounded-full text-amber-100">2K Studio</span>
+                <div class="absolute inset-3 sm:inset-4 pointer-events-none flex flex-col justify-between">
+                    <div class="flex justify-between items-center text-white text-[11px] sm:text-xs font-bold gap-2">
+                        <span id="shot-indicator" class="bg-black/55 backdrop-blur-md px-3 sm:px-3.5 py-1.5 rounded-full">0 / 3 Foto</span>
+                        <span id="ai-status-text" class="bg-amber-900/80 backdrop-blur-md px-3 sm:px-3.5 py-1.5 rounded-full text-amber-100">2K Studio</span>
                     </div>
-                    <div id="live-pose-pill" class="self-center bg-black/60 backdrop-blur-md text-white px-5 py-2 rounded-full text-xs sm:text-sm font-bold border border-white/20 shadow-lg">
+                    <div id="live-pose-pill" class="self-center bg-black/65 backdrop-blur-md text-white px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-bold border border-white/20 shadow-lg text-center max-w-[92%] truncate">
                         ✨ Siap Berpose!
                     </div>
                 </div>
 
                 <!-- Angka Countdown Besar -->
-                <div id="countdown-overlay" class="hidden absolute inset-0 bg-black/35 backdrop-blur-[2px] flex flex-col items-center justify-center z-20">
-                    <span id="countdown-number" class="text-white font-serif-wedding text-9xl font-bold drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)]">3</span>
-                    <span id="countdown-pose-hint" class="mt-2 px-5 py-1.5 rounded-full bg-black/70 text-amber-200 text-sm font-bold">Senyum!</span>
+                <div id="countdown-overlay" class="hidden absolute inset-0 bg-black/40 backdrop-blur-[2px] flex flex-col items-center justify-center z-20 p-4 text-center">
+                    <span id="countdown-number" class="text-white font-serif-wedding text-8xl sm:text-9xl font-bold drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)]">3</span>
+                    <span id="countdown-pose-hint" class="mt-2 px-4 sm:px-5 py-1.5 rounded-full bg-black/75 text-amber-200 text-xs sm:text-sm font-bold max-w-[90%] truncate">Senyum!</span>
                 </div>
 
                 <!-- Pesan Error Kamera -->
-                <div id="camera-error" class="hidden absolute inset-0 bg-stone-900 text-white flex flex-col items-center justify-center p-6 text-center z-30">
-                    <i data-lucide="camera-off" class="w-12 h-12 text-amber-400 mb-3"></i>
-                    <h3 class="font-bold text-lg" data-i18n="camBlockedTitle">Akses Kamera Diperlukan</h3>
-                    <p class="text-sm text-stone-300 max-w-md mt-1" data-i18n="camBlockedDesc">Izinkan akses kamera pada browser untuk memulai.</p>
-                    <button onclick="initCamera()" class="mt-4 px-6 py-2.5 bg-amber-500 text-stone-950 font-bold rounded-full text-sm hover:bg-amber-400" data-i18n="retryCamBtn">Coba Lagi</button>
+                <div id="camera-error" class="hidden absolute inset-0 bg-stone-900 text-white flex flex-col items-center justify-center p-5 text-center z-30">
+                    <i data-lucide="camera-off" class="w-10 h-10 sm:w-12 sm:h-12 text-amber-400 mb-3"></i>
+                    <h3 class="font-bold text-base sm:text-lg" data-i18n="camBlockedTitle">Akses Kamera Diperlukan</h3>
+                    <p class="text-xs sm:text-sm text-stone-300 max-w-md mt-1" data-i18n="camBlockedDesc">Izinkan akses kamera pada browser untuk memulai.</p>
+                    <button onclick="initCamera()" class="mt-4 px-6 py-3 bg-amber-500 text-stone-950 font-bold rounded-full text-xs sm:text-sm hover:bg-amber-400 active:scale-95 transition" data-i18n="retryCamBtn">Coba Lagi</button>
                 </div>
             </div>
 
-            <!-- Visual Filter Pills -->
-            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <!-- Visual Filter Pills (Swipeable Touch Bar) -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
                 <button onclick="selectFilterPill('natural')" data-filter="natural" class="filter-pill shrink-0 px-4 py-2.5 rounded-2xl text-xs font-bold bg-amber-900 text-white transition">✨ Soft Glow</button>
                 <button onclick="selectFilterPill('none')" data-filter="none" class="filter-pill shrink-0 px-4 py-2.5 rounded-2xl text-xs font-bold bg-white text-stone-700 border border-stone-200 hover:bg-stone-100 transition">📷 Natural</button>
                 <button onclick="selectFilterPill('warm')" data-filter="warm" class="filter-pill shrink-0 px-4 py-2.5 rounded-2xl text-xs font-bold bg-white text-stone-700 border border-stone-200 hover:bg-stone-100 transition">🌅 Warm Film</button>
@@ -366,13 +370,13 @@
             </div>
 
             <!-- Big Shutter Button Bar -->
-            <div class="flex items-center gap-3">
-                <button id="btn-start-session" onclick="startPhotoSession()" class="flex-1 flex items-center justify-center gap-3 bg-gradient-to-r from-amber-800 to-stone-950 hover:from-amber-900 hover:to-black text-white font-extrabold text-base sm:text-lg py-4 px-6 rounded-2xl shadow-lg transition transform active:scale-[0.98]">
-                    <i data-lucide="camera" class="w-6 h-6"></i>
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <button id="btn-start-session" onclick="startPhotoSession()" class="flex-1 flex items-center justify-center gap-2.5 sm:gap-3 bg-gradient-to-r from-amber-800 to-stone-950 hover:from-amber-900 hover:to-black text-white font-extrabold text-sm sm:text-lg py-4 px-5 sm:px-6 rounded-2xl shadow-lg transition transform active:scale-[0.98]">
+                    <i data-lucide="camera" class="w-5 h-5 sm:w-6 sm:h-6 shrink-0"></i>
                     <span data-i18n="startBtn">MULAI FOTO</span>
                 </button>
 
-                <button id="btn-reset-session" onclick="resetSession()" class="hidden items-center justify-center gap-2 bg-white hover:bg-stone-100 text-stone-800 font-bold py-4 px-5 rounded-2xl border border-stone-300 transition">
+                <button id="btn-reset-session" onclick="resetSession()" class="hidden items-center justify-center gap-2 bg-white hover:bg-stone-100 active:scale-95 text-stone-800 font-bold py-4 px-4 sm:px-5 rounded-2xl border border-stone-300 transition shrink-0">
                     <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
                     <span class="hidden sm:inline" data-i18n="retakeAllBtn">Ulangi</span>
                 </button>
@@ -381,21 +385,21 @@
             <!-- Thumbnail Slot untuk Retake Per Foto -->
             <div id="thumbnails-container" class="hidden bg-white p-3.5 rounded-2xl border border-stone-200">
                 <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-2.5" data-i18n="retakeSlotHint">Sentuh foto di bawah jika ingin mengulang jepretan:</p>
-                <div id="thumbnails-grid" class="grid grid-cols-3 gap-3"></div>
+                <div id="thumbnails-grid" class="grid grid-cols-3 gap-2.5 sm:gap-3"></div>
             </div>
         </div>
 
         <!-- KOLOM KANAN: LIVE PREVIEW & PANEL HASIL BER-TAB SIMPEL (5 Kolom) -->
-        <div class="lg:col-span-5 flex flex-col items-center">
-            <div class="w-full bg-white rounded-3xl p-5 shadow-md border border-amber-900/10 flex flex-col items-center">
-                <div class="w-full flex items-center justify-between mb-3">
+        <div class="lg:col-span-5 flex flex-col items-center w-full min-w-0">
+            <div class="w-full bg-white rounded-3xl p-4 sm:p-5 shadow-md border border-amber-900/10 flex flex-col items-center">
+                <div class="w-full flex items-center justify-between gap-2 mb-3">
                     <span id="active-frame-title" class="text-xs font-extrabold text-stone-800 truncate">Smart Adaptive Strip</span>
-                    <span id="preview-badge" class="text-[11px] font-bold text-amber-900 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">2K Ultra-HD</span>
+                    <span id="preview-badge" class="shrink-0 text-[10px] sm:text-[11px] font-bold text-amber-900 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">2K Ultra-HD</span>
                 </div>
 
                 <!-- Canvas Hasil Akhir -->
-                <div class="w-full flex justify-center bg-stone-100/90 rounded-2xl p-3.5 border border-stone-200/70">
-                    <canvas id="final-canvas" class="max-h-[430px] w-auto rounded-xl shadow-md bg-white"></canvas>
+                <div class="w-full flex justify-center bg-stone-100/90 rounded-2xl p-3 sm:p-3.5 border border-stone-200/70">
+                    <canvas id="final-canvas" class="max-h-[360px] sm:max-h-[430px] max-w-full w-auto h-auto rounded-xl shadow-md bg-white"></canvas>
                 </div>
 
                 <!-- KARTU UCAPAN PERSONAL GEMINI -->
@@ -406,12 +410,12 @@
                 <!-- PANEL AKSI HASIL DENGAN TAB RAPI -->
                 <div id="result-actions" class="w-full mt-4 hidden">
                     <!-- Quick Download Buttons -->
-                    <div class="grid grid-cols-2 gap-2 mb-3">
-                        <button onclick="downloadStrip()" class="flex items-center justify-center gap-1.5 bg-stone-900 hover:bg-black text-white font-bold py-3 px-3 rounded-xl transition text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+                        <button onclick="downloadStrip()" class="flex items-center justify-center gap-1.5 bg-stone-900 hover:bg-black active:scale-[0.99] text-white font-bold py-3.5 px-3 rounded-xl transition text-xs">
                             <i data-lucide="download" class="w-4 h-4"></i>
                             <span data-i18n="downloadBtn">Simpan Foto 2K</span>
                         </button>
-                        <button id="btn-dl-dual-4r" onclick="downloadDualPrint4R()" class="flex items-center justify-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold py-3 px-3 rounded-xl border border-stone-300 transition text-xs">
+                        <button id="btn-dl-dual-4r" onclick="downloadDualPrint4R()" class="flex items-center justify-center gap-1.5 bg-stone-100 hover:bg-stone-200 active:scale-[0.99] text-stone-800 font-bold py-3.5 px-3 rounded-xl border border-stone-300 transition text-xs">
                             <i data-lucide="printer" class="w-4 h-4 text-amber-800"></i>
                             <span data-i18n="dualPrintBtn">Cetak Ganda 4R</span>
                         </button>
@@ -419,15 +423,15 @@
 
                     <!-- Tab Navigation -->
                     <div class="grid grid-cols-4 gap-1 bg-stone-100 p-1 rounded-xl text-[11px] font-bold mb-3">
-                        <button onclick="switchResultTab('qr')" id="rtab-qr" class="py-2 rounded-lg bg-white text-amber-950 shadow-2xs transition">QR Code</button>
-                        <button onclick="switchResultTab('motion')" id="rtab-motion" class="py-2 rounded-lg text-stone-500 hover:text-stone-800 transition">GIF/Video</button>
-                        <button onclick="switchResultTab('email')" id="rtab-email" class="py-2 rounded-lg text-stone-500 hover:text-stone-800 transition">Email</button>
-                        <button onclick="switchResultTab('wish')" id="rtab-wish" class="py-2 rounded-lg text-stone-500 hover:text-stone-800 transition">Ucapan</button>
+                        <button onclick="switchResultTab('qr')" id="rtab-qr" class="py-2.5 rounded-lg bg-white text-amber-950 shadow-2xs transition">QR Code</button>
+                        <button onclick="switchResultTab('motion')" id="rtab-motion" class="py-2.5 rounded-lg text-stone-500 hover:text-stone-800 transition">GIF/Video</button>
+                        <button onclick="switchResultTab('email')" id="rtab-email" class="py-2.5 rounded-lg text-stone-500 hover:text-stone-800 transition">Email</button>
+                        <button onclick="switchResultTab('wish')" id="rtab-wish" class="py-2.5 rounded-lg text-stone-500 hover:text-stone-800 transition">Ucapan</button>
                     </div>
 
                     <!-- TAB 1: QR CODE & GOOGLE DRIVE -->
                     <div id="rpanel-qr" class="space-y-2.5">
-                        <button id="btn-save-drive" onclick="processAndUploadToCloud()" class="w-full flex items-center justify-center gap-2 bg-amber-800 hover:bg-amber-950 text-white font-bold py-3 rounded-xl transition text-xs shadow-sm">
+                        <button id="btn-save-drive" onclick="processAndUploadToCloud()" class="w-full flex items-center justify-center gap-2 bg-amber-800 hover:bg-amber-950 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl transition text-xs shadow-sm">
                             <i data-lucide="qr-code" class="w-4 h-4"></i>
                             <span data-i18n="saveQrBtn">Buat QR Code HP</span>
                         </button>
@@ -435,10 +439,10 @@
                         <div id="qr-section" class="hidden pt-2 flex flex-col items-center text-center">
                             <p class="text-xs font-bold text-stone-600 mb-2" data-i18n="scanQrLabel">Scan QR untuk Unduh di HP:</p>
                             <div id="qrcode-box" class="p-3 bg-white rounded-2xl border border-stone-200 shadow-inner"></div>
-                            <div class="mt-2 flex flex-wrap items-center justify-center gap-3">
-                                <a id="drive-direct-link" href="#" target="_blank" class="text-xs text-amber-800 underline font-bold">Foto 2K</a>
-                                <a id="drive-gif-link" href="#" target="_blank" class="hidden text-xs text-amber-700 underline font-bold">GIF</a>
-                                <a id="drive-video-link" href="#" target="_blank" class="hidden text-xs text-stone-700 underline font-bold">Video</a>
+                            <div class="mt-2.5 flex flex-wrap items-center justify-center gap-3">
+                                <a id="drive-direct-link" href="#" target="_blank" class="text-xs text-amber-800 underline font-bold py-1">Foto 2K</a>
+                                <a id="drive-gif-link" href="#" target="_blank" class="hidden text-xs text-amber-700 underline font-bold py-1">GIF</a>
+                                <a id="drive-video-link" href="#" target="_blank" class="hidden text-xs text-stone-700 underline font-bold py-1">Video</a>
                             </div>
                         </div>
                     </div>
@@ -462,11 +466,11 @@
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-2 mt-2.5">
-                                <button id="btn-dl-video" onclick="downloadMotionVideo()" class="py-2 px-2.5 rounded-xl bg-stone-800 hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-1 transition">
+                                <button id="btn-dl-video" onclick="downloadMotionVideo()" class="py-2.5 px-2.5 rounded-xl bg-stone-800 hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-1 transition">
                                     <i data-lucide="video" class="w-3.5 h-3.5"></i>
                                     <span data-i18n="dlVideoBtn">Simpan Video</span>
                                 </button>
-                                <button id="btn-dl-gif" onclick="downloadMotionGif()" class="py-2 px-2.5 rounded-xl bg-amber-800 hover:bg-amber-950 text-white text-xs font-bold flex items-center justify-center gap-1 transition">
+                                <button id="btn-dl-gif" onclick="downloadMotionGif()" class="py-2.5 px-2.5 rounded-xl bg-amber-800 hover:bg-amber-950 text-white text-xs font-bold flex items-center justify-center gap-1 transition">
                                     <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
                                     <span data-i18n="dlGifBtn">Simpan GIF</span>
                                 </button>
@@ -477,8 +481,8 @@
                     <!-- TAB 3: SEND TO EMAIL -->
                     <div id="rpanel-email" class="hidden space-y-2.5">
                         <p class="text-xs text-stone-500" data-i18n="emailSubHint">Kirim Foto 2K, GIF & tautan Video HD langsung ke emailmu:</p>
-                        <input id="input-guest-email" type="email" placeholder="nama@email.com" oninput="resetKioskIdle()" class="w-full px-3.5 py-3 rounded-xl border border-stone-300 bg-stone-50 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
-                        <button id="btn-send-email" onclick="sendPhotoToEmail()" class="w-full py-3 rounded-xl bg-amber-800 hover:bg-amber-950 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                        <input id="input-guest-email" type="email" placeholder="nama@email.com" oninput="resetKioskIdle()" class="w-full px-3.5 py-3 rounded-xl border border-stone-300 bg-stone-50 text-sm sm:text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <button id="btn-send-email" onclick="sendPhotoToEmail()" class="w-full py-3.5 rounded-xl bg-amber-800 hover:bg-amber-950 active:scale-[0.99] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
                             <i data-lucide="mail" class="w-4 h-4"></i>
                             <span data-i18n="sendEmailBtn">Kirim Foto, GIF & Video</span>
                         </button>
@@ -486,16 +490,16 @@
 
                     <!-- TAB 4: DIGITAL WEDDING GUESTBOOK -->
                     <div id="rpanel-wish" class="hidden space-y-2.5">
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between gap-2">
                             <span class="text-[11px] font-bold text-amber-900" data-i18n="guestbookTitle">Tulis Ucapan & Doa</span>
-                            <button type="button" id="btn-ai-wish" onclick="generateAiGuestWish()" class="text-[11px] font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 px-2.5 py-1 rounded-lg border border-amber-300 flex items-center gap-1 transition">
+                            <button type="button" id="btn-ai-wish" onclick="generateAiGuestWish()" class="text-[11px] font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 px-2.5 py-1.5 rounded-lg border border-amber-300 flex items-center gap-1 transition">
                                 <i data-lucide="wand-2" class="w-3 h-3"></i>
                                 <span data-i18n="aiWishHelperBtn">Bantu Tulis Doa</span>
                             </button>
                         </div>
-                        <input id="input-guest-name" type="text" placeholder="Nama Anda" oninput="resetKioskIdle()" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 bg-stone-50 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400">
-                        <textarea id="input-guest-wish" rows="2" placeholder="Tuliskan ucapan untuk acara ini..." oninput="resetKioskIdle()" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-stone-50 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"></textarea>
-                        <button id="btn-save-guestbook" onclick="submitGuestbookWish()" class="w-full py-3 rounded-xl bg-amber-900 hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                        <input id="input-guest-name" type="text" placeholder="Nama Anda" oninput="resetKioskIdle()" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-stone-50 text-sm sm:text-xs focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        <textarea id="input-guest-wish" rows="2" placeholder="Tuliskan ucapan untuk acara ini..." oninput="resetKioskIdle()" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-stone-50 text-sm sm:text-xs focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"></textarea>
+                        <button id="btn-save-guestbook" onclick="submitGuestbookWish()" class="w-full py-3.5 rounded-xl bg-amber-900 hover:bg-black active:scale-[0.99] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
                             <i data-lucide="send" class="w-3.5 h-3.5"></i>
                             <span data-i18n="saveWishBtn">Kirim ke Wedding Wall</span>
                         </button>
@@ -505,13 +509,13 @@
         </div>
     </main>
 
-    <!-- FOOTER BISNIS & KEPATUHAN MIDTRANS (SYARAT & KETENTUAN, KEBIJAKAN REFUND, KONTAK BISNIS) -->
-    <footer class="w-full bg-white border-t border-amber-900/10 px-5 py-6 mt-8">
+    <!-- FOOTER BISNIS & KEPATUHAN MIDTRANS (RESPONSIF MOBILE & DESKTOP) -->
+    <footer class="w-full bg-white border-t border-amber-900/10 px-4 sm:px-5 py-6 mt-8">
         <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-stone-600">
             <!-- Info Layanan & Mata Uang -->
             <div>
                 <div class="flex items-center gap-2 font-serif-wedding text-lg font-bold text-stone-900">
-                    <i data-lucide="camera" class="w-4 h-4 text-amber-800"></i>
+                    <i data-lucide="camera" class="w-4 h-4 text-amber-800 shrink-0"></i>
                     <span>Lumina Studio Photobox</span>
                 </div>
                 <p class="mt-1.5 leading-relaxed text-stone-500">
@@ -519,39 +523,39 @@
                 </p>
             </div>
 
-            <!-- Tautan Legal (Syarat & Ketentuan + Kebijakan Pengembalian Dana) -->
+            <!-- Tautan Legal -->
             <div>
                 <h4 class="font-bold text-stone-900 uppercase tracking-wider text-[11px] mb-2">Informasi & Kebijakan Pelanggan</h4>
-                <ul class="space-y-1.5">
+                <ul class="space-y-2">
                     <li>
-                        <button onclick="openLegalModal('tnc')" class="hover:text-amber-800 underline font-medium transition">
+                        <button onclick="openLegalModal('tnc')" class="hover:text-amber-800 underline font-medium transition text-left py-0.5">
                             Syarat & Ketentuan Layanan (Terms & Conditions)
                         </button>
                     </li>
                     <li>
-                        <button onclick="openLegalModal('refund')" class="hover:text-amber-800 underline font-medium transition">
+                        <button onclick="openLegalModal('refund')" class="hover:text-amber-800 underline font-medium transition text-left py-0.5">
                             Kebijakan Pengembalian Dana & Pembatalan (Refund Policy)
                         </button>
                     </li>
                     <li>
-                        <button onclick="openLegalModal('privacy')" class="hover:text-amber-800 underline font-medium transition">
+                        <button onclick="openLegalModal('privacy')" class="hover:text-amber-800 underline font-medium transition text-left py-0.5">
                             Kebijakan Privasi & Penyimpanan Foto
                         </button>
                     </li>
                 </ul>
             </div>
 
-            <!-- Informasi Kontak Bisnis Resmi (Kriteria 3 Midtrans) -->
+            <!-- Informasi Kontak Bisnis Resmi -->
             <div>
                 <h4 class="font-bold text-stone-900 uppercase tracking-wider text-[11px] mb-2">Hubungi Kami (Customer Support)</h4>
-                <ul class="space-y-1 text-stone-600">
+                <ul class="space-y-1.5 text-stone-600">
                     <li class="flex items-center gap-2">
                         <i data-lucide="phone" class="w-3.5 h-3.5 text-amber-800 shrink-0"></i>
-                        <span id="footer-phone">WhatsApp / Telp: 082110960828</span>
+                        <span id="footer-phone" class="break-all">WhatsApp / Telp: 082110960828</span>
                     </li>
                     <li class="flex items-center gap-2">
                         <i data-lucide="mail" class="w-3.5 h-3.5 text-amber-800 shrink-0"></i>
-                        <span id="footer-email">Email: kevinseagalvevo@gmail.com</span>
+                        <span id="footer-email" class="break-all">Email: kevinseagalvevo@gmail.com</span>
                     </li>
                     <li class="flex items-start gap-2">
                         <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-800 shrink-0 mt-0.5"></i>
@@ -560,39 +564,39 @@
                 </ul>
             </div>
         </div>
-        <div class="max-w-7xl mx-auto mt-5 pt-4 border-t border-stone-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-stone-400">
+        <div class="max-w-7xl mx-auto mt-5 pt-4 border-t border-stone-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-stone-400 text-center sm:text-left">
             <span>© 2026 Lumina Studio Photobox. Seluruh hak cipta dilindungi undang-undang.</span>
             <span>Pembayaran aman diproses menggunakan Rupiah (IDR) via QRIS Midtrans.</span>
         </div>
     </footer>
 
-    <!-- MODAL SYARAT & KETENTUAN, KEBIJAKAN PENGEMBALIAN DANA, & KONTAK (STANDAR MIDTRANS) -->
-    <div id="legal-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-stone-200 max-h-[88vh] flex flex-col">
-            <div class="flex items-center justify-between pb-4 border-b border-stone-200">
-                <div>
+    <!-- MODAL SYARAT & KETENTUAN, KEBIJAKAN PENGEMBALIAN DANA, & KONTAK -->
+    <div id="legal-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-8 shadow-2xl border border-stone-200 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between gap-2 pb-3 sm:pb-4 border-b border-stone-200">
+                <div class="min-w-0">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Lumina Studio Photobox</span>
-                    <h3 id="legal-modal-title" class="font-serif-wedding text-2xl sm:text-3xl font-bold text-stone-900">Syarat & Ketentuan Layanan</h3>
+                    <h3 id="legal-modal-title" class="font-serif-wedding text-xl sm:text-3xl font-bold text-stone-900 truncate">Syarat & Ketentuan Layanan</h3>
                 </div>
-                <button onclick="closeLegalModal()" class="p-2 rounded-full hover:bg-stone-100 text-stone-500">
+                <button onclick="closeLegalModal()" class="p-2.5 rounded-full hover:bg-stone-100 text-stone-500 shrink-0">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
             <!-- Tab Navigasi Dokumen Legal -->
-            <div class="flex flex-wrap gap-2 py-3 border-b border-stone-100 text-xs font-bold">
-                <button onclick="openLegalModal('tnc')" id="ltab-tnc" class="px-3.5 py-1.5 rounded-xl bg-amber-900 text-white transition">Syarat & Ketentuan</button>
-                <button onclick="openLegalModal('refund')" id="ltab-refund" class="px-3.5 py-1.5 rounded-xl bg-stone-100 text-stone-600 hover:bg-stone-200 transition">Kebijakan Pengembalian Dana</button>
-                <button onclick="openLegalModal('privacy')" id="ltab-privacy" class="px-3.5 py-1.5 rounded-xl bg-stone-100 text-stone-600 hover:bg-stone-200 transition">Kebijakan Privasi</button>
-                <button onclick="openLegalModal('contact')" id="ltab-contact" class="px-3.5 py-1.5 rounded-xl bg-stone-100 text-stone-600 hover:bg-stone-200 transition">Kontak Bisnis</button>
+            <div class="flex items-center gap-2 py-3 border-b border-stone-100 text-xs font-bold overflow-x-auto no-scrollbar">
+                <button onclick="openLegalModal('tnc')" id="ltab-tnc" class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-900 text-white transition">Syarat & Ketentuan</button>
+                <button onclick="openLegalModal('refund')" id="ltab-refund" class="shrink-0 px-3.5 py-2 rounded-xl bg-stone-100 text-stone-600 hover:bg-stone-200 transition">Kebijakan Pengembalian Dana</button>
+                <button onclick="openLegalModal('privacy')" id="ltab-privacy" class="shrink-0 px-3.5 py-2 rounded-xl bg-stone-100 text-stone-600 hover:bg-stone-200 transition">Kebijakan Privasi</button>
+                <button onclick="openLegalModal('contact')" id="ltab-contact" class="shrink-0 px-3.5 py-2 rounded-xl bg-stone-100 text-stone-600 hover:bg-stone-200 transition">Kontak Bisnis</button>
             </div>
 
             <!-- Konten Dokumen -->
             <div id="legal-modal-body" class="py-4 overflow-y-auto text-xs sm:text-sm text-stone-700 space-y-4 leading-relaxed">
             </div>
 
-            <div class="pt-4 border-t border-stone-200 flex justify-end">
-                <button onclick="closeLegalModal()" class="px-6 py-2.5 rounded-xl bg-stone-900 hover:bg-black text-white text-xs font-bold transition">
+            <div class="pt-3 sm:pt-4 border-t border-stone-200 flex justify-end">
+                <button onclick="closeLegalModal()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-stone-900 hover:bg-black text-white text-xs font-bold transition">
                     Tutup
                 </button>
             </div>
