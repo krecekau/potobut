@@ -49,6 +49,9 @@
     <!-- FLASH OVERLAY -->
     <div id="flash-overlay" class="fixed inset-0 bg-white pointer-events-none opacity-0 z-50"></div>
 
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-stone-900 text-white text-xs px-4 py-3 rounded-xl shadow-xl border border-amber-500/30 transition-all"></div>
+
     <!-- HEADER & EVENT CONFIG BAR -->
     <header class="w-full bg-white/80 backdrop-blur-md border-b border-amber-900/10 px-6 py-3 flex items-center justify-between sticky top-0 z-40">
         <div class="flex items-center gap-3">
@@ -62,6 +65,9 @@
         </div>
 
         <div class="flex items-center gap-2">
+            <button id="btn-back-frames" onclick="showFrameSelectionScreen()" class="hidden inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 transition">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Ganti Frame
+            </button>
             <span id="connection-badge" class="hidden md:inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full bg-stone-100 text-stone-600 border border-stone-200">
                 <span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Lokal
             </span>
@@ -71,24 +77,52 @@
         </div>
     </header>
 
-    <!-- MAIN CONTENT AREA -->
-    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 flex flex-col lg:flex-row gap-8 items-center justify-center">
+    <!-- SCREEN 1: HALAMAN PILIH FRAME DARI GOOGLE DRIVE -->
+    <section id="frame-selection-screen" class="flex-grow max-w-6xl w-full mx-auto px-4 py-8 flex flex-col items-center">
+        <div class="text-center max-w-xl mb-6">
+            <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-amber-800 bg-amber-100/80 px-3 py-1 rounded-full mb-2">Langkah 1 dari 2</span>
+            <h2 class="font-serif-wedding text-3xl md:text-4xl font-bold text-amber-950">Pilih Desain Frame Photobooth</h2>
+            <p class="text-sm text-stone-600 mt-1.5">Pilih format strip atau kartu cetak 4R di bawah ini sebelum mulai berfoto.</p>
+        </div>
+
+        <!-- Filter Kategori Frame -->
+        <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
+            <button onclick="filterGalleryFrames('all')" id="tab-frame-all" class="px-4 py-2 rounded-full text-xs font-semibold bg-amber-800 text-white shadow-sm transition">Semua Frame</button>
+            <button onclick="filterGalleryFrames('strip3')" id="tab-frame-strip3" class="px-4 py-2 rounded-full text-xs font-semibold bg-white text-stone-700 border border-stone-200 hover:bg-amber-50 transition">Strip 3 Foto (Vertikal)</button>
+            <button onclick="filterGalleryFrames('card2')" id="tab-frame-card2" class="px-4 py-2 rounded-full text-xs font-semibold bg-white text-stone-700 border border-stone-200 hover:bg-amber-50 transition">Kartu 4R • 2 Foto (Landscape)</button>
+            <button onclick="loadFramesFromDrive()" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center gap-1.5 transition" title="Muat ulang daftar frame dari Google Drive">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Drive
+            </button>
+        </div>
+
+        <!-- Status Loading Drive -->
+        <div id="drive-frames-status" class="text-xs text-amber-900/80 mb-4 flex items-center gap-2">
+            <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+            <span>Mengambil koleksi frame dari Google Drive...</span>
+        </div>
+
+        <!-- Grid Pilihan Frame -->
+        <div id="frame-gallery-grid" class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <!-- Diisi dinamis oleh JS (Frame dari Drive + Template Bawaan) -->
+        </div>
+    </section>
+
+    <!-- SCREEN 2: STUDIO KAMERA & PHOTOBOOTH -->
+    <main id="photobooth-studio-screen" class="hidden flex-grow max-w-6xl w-full mx-auto px-4 py-6 flex flex-col lg:flex-row gap-8 items-center justify-center">
         
         <!-- KOLOM KIRI: KAMERA & KONTROL -->
         <div class="w-full lg:w-3/5 flex flex-col items-center">
             
             <!-- PILIHAN LAYOUT & FILTER -->
             <div class="w-full bg-white p-4 rounded-2xl shadow-sm border border-amber-900/10 mb-4 flex flex-wrap gap-4 justify-between items-center">
-                <!-- Layout Selector -->
+                <!-- Info Frame Terpilih -->
                 <div>
-                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-1.5">1. Pilih Format Cetak</label>
-                    <div class="inline-flex rounded-xl bg-stone-100 p-1">
-                        <button onclick="setLayout('strip3')" id="btn-strip3" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-800 text-white shadow-sm">
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-1">1. Frame Terpilih</label>
+                    <div class="flex items-center gap-2">
+                        <span id="active-frame-badge" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-950 border border-amber-300">
                             Strip 3 Foto (Vertikal)
-                        </button>
-                        <button onclick="setLayout('card2')" id="btn-card2" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-stone-600 hover:text-stone-900">
-                            Kartu 4R • 2 Foto (Landscape)
-                        </button>
+                        </span>
+                        <button onclick="showFrameSelectionScreen()" class="text-xs text-amber-800 underline hover:text-amber-950 font-medium">Ubah</button>
                     </div>
                 </div>
 
@@ -233,17 +267,23 @@
         // Inisialisasi Icon Lucide
         lucide.createIcons();
 
+        // URL DEFAULT GOOGLE APPS SCRIPT ANDA
+        const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwtR4hExlcWam_nnT7zcznhYLNayA9yjD70escsSalQ17FziPKmFCl6OboG2guCQnXa/exec";
+
         // KONFIGURASI DEFAULT (Dapat diubah lewat tombol Settings di web)
         let appConfig = {
             coupleName: localStorage.getItem('pb_couple') || "Kevin & Lala",
             eventDate: localStorage.getItem('pb_date') || "19 DESEMBER 2026",
-            gasUrl: localStorage.getItem('pb_gas_url') || "", // Isi URL Google Apps Script Anda di sini atau lewat menu Settings
+            gasUrl: localStorage.getItem('pb_gas_url') || DEFAULT_GAS_URL,
             aiCaption: "FOREVER & ALWAYS"
         };
 
         let currentLayout = 'strip3'; // 'strip3' (3 vertikal) atau 'card2' (2 landscape 4R)
         let capturedPhotos = []; // Menyimpan data Image/Canvas hasil jepretan
-        let customFrameImage = null; // Jika user mengunggah PNG transparan sendiri
+        let customFrameImage = null; // Menyimpan objek Image frame PNG dari Drive atau upload lokal
+        let activeFrameTitle = "Default Classic Ivory";
+        let driveFramesCache = []; // Menyimpan daftar frame yang ditarik dari Google Drive
+        let currentGalleryFilter = 'all';
         let isCapturing = false;
 
         const video = document.getElementById('webcam');
@@ -257,9 +297,187 @@
             document.getElementById('cfg-date').value = appConfig.eventDate;
             document.getElementById('cfg-gas-url').value = appConfig.gasUrl;
             updateConnectionBadge();
-            initCamera();
-            renderCompositeCanvas();
+            loadFramesFromDrive();
         });
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            box.textContent = msg;
+            box.classList.remove('hidden');
+            setTimeout(() => box.classList.add('hidden'), 4000);
+        }
+
+        // 1B. MENGAMBIL DAFTAR FRAME DARI GOOGLE DRIVE & RENDER GALERI PILIHAN
+        async function loadFramesFromDrive() {
+            const statusEl = document.getElementById('drive-frames-status');
+            statusEl.classList.remove('hidden');
+            statusEl.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Mengambil koleksi frame dari Google Drive...</span>`;
+            lucide.createIcons();
+
+            // Render template bawaan dulu agar layar tidak kosong
+            renderFrameGallery();
+
+            if (!appConfig.gasUrl) {
+                statusEl.innerHTML = `<span>Mode lokal aktif. Menampilkan template bawaan.</span>`;
+                return;
+            }
+
+            try {
+                const res = await fetch(`${appConfig.gasUrl}?action=get_frames`);
+                const data = await res.json();
+                if (data.status === 'success') {
+                    driveFramesCache = data.frames || [];
+                    if (driveFramesCache.length > 0) {
+                        statusEl.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i><span>Ditemukan <b>${driveFramesCache.length} frame</b> dari folder Google Drive (<b>${data.folderName}</b>).</span>`;
+                    } else {
+                        statusEl.innerHTML = `<i data-lucide="folder-open" class="w-4 h-4 text-amber-700"></i><span>Folder Drive <b>${data.folderName}</b> siap! Upload file PNG frame ke folder tersebut untuk memunculkannya di sini.</span>`;
+                    }
+                    lucide.createIcons();
+                    renderFrameGallery();
+                }
+            } catch (err) {
+                console.warn("Gagal memuat daftar frame Drive:", err);
+                statusEl.innerHTML = `<span>Menggunakan template bawaan (Drive belum berisi file PNG frame).</span>`;
+            }
+        }
+
+        function filterGalleryFrames(category) {
+            currentGalleryFilter = category;
+            ['all', 'strip3', 'card2'].forEach(cat => {
+                const btn = document.getElementById(`tab-frame-${cat}`);
+                if (cat === category) {
+                    btn.className = "px-4 py-2 rounded-full text-xs font-semibold bg-amber-800 text-white shadow-sm transition";
+                } else {
+                    btn.className = "px-4 py-2 rounded-full text-xs font-semibold bg-white text-stone-700 border border-stone-200 hover:bg-amber-50 transition";
+                }
+            });
+            renderFrameGallery();
+        }
+
+        function renderFrameGallery() {
+            const grid = document.getElementById('frame-gallery-grid');
+            grid.innerHTML = '';
+
+            // Gabungkan frame dari Google Drive + 2 Template Bawaan
+            const builtInFrames = [
+                {
+                    id: 'builtin_strip3',
+                    name: 'Classic Ivory Floral (Bawaan)',
+                    layout: 'strip3',
+                    isBuiltIn: true
+                },
+                {
+                    id: 'builtin_card2',
+                    name: 'Wedding Card 4R Gold (Bawaan)',
+                    layout: 'card2',
+                    isBuiltIn: true
+                }
+            ];
+
+            const allFrames = [...driveFramesCache, ...builtInFrames].filter(item => {
+                if (currentGalleryFilter === 'all') return true;
+                return item.layout === currentGalleryFilter;
+            });
+
+            allFrames.forEach(frame => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl p-4 border border-amber-900/10 shadow-sm hover:shadow-md hover:border-amber-500 transition flex flex-col justify-between cursor-pointer group";
+                card.onclick = () => selectFrameAndEnterStudio(frame);
+
+                const badgeLabel = frame.layout === 'strip3' ? 'Strip 3 Foto' : 'Kartu 4R • 2 Foto';
+                const badgeColor = frame.layout === 'strip3' ? 'bg-amber-100 text-amber-900' : 'bg-stone-100 text-stone-800';
+
+                let previewHTML = '';
+                if (frame.isBuiltIn) {
+                    previewHTML = frame.layout === 'strip3'
+                        ? `<div class="w-20 h-48 mx-auto bg-[#fdfbf7] border-2 border-[#c5a880] p-1.5 flex flex-col gap-1.5 shadow-inner">
+                             <div class="flex-1 bg-stone-200/80"></div>
+                             <div class="flex-1 bg-stone-200/80"></div>
+                             <div class="flex-1 bg-stone-200/80"></div>
+                             <div class="h-5 text-[7px] font-serif-wedding text-center text-amber-900 leading-tight pt-0.5">${appConfig.coupleName}</div>
+                           </div>`
+                        : `<div class="w-32 h-48 mx-auto bg-[#fdfbf7] border-2 border-[#c5a880] p-2 flex flex-col gap-2 shadow-inner">
+                             <div class="flex-1 bg-stone-200/80"></div>
+                             <div class="flex-1 bg-stone-200/80"></div>
+                             <div class="h-6 text-[8px] font-serif-wedding text-center text-amber-900 leading-tight pt-0.5">${appConfig.coupleName}</div>
+                           </div>`;
+                } else {
+                    previewHTML = `<img src="${frame.thumbUrl}" alt="${frame.name}" class="max-h-48 w-auto mx-auto object-contain rounded shadow-sm group-hover:scale-105 transition">`;
+                }
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${badgeColor}">${badgeLabel}</span>
+                            ${!frame.isBuiltIn ? '<span class="text-[10px] text-emerald-700 font-semibold">Google Drive</span>' : ''}
+                        </div>
+                        <div class="h-52 bg-stone-50 rounded-xl flex items-center justify-center p-2 border border-stone-100">
+                            ${previewHTML}
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-stone-100 flex items-center justify-between">
+                        <span class="text-xs font-bold text-stone-800 truncate pr-2">${frame.name}</span>
+                        <span class="text-xs font-semibold text-amber-800 group-hover:translate-x-0.5 transition">Pilih →</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        async function selectFrameAndEnterStudio(frame) {
+            currentLayout = frame.layout;
+            activeFrameTitle = frame.name;
+            capturedPhotos = [];
+            customFrameImage = null;
+
+            if (!frame.isBuiltIn && frame.id) {
+                showToast("Memuat frame resolusi penuh dari Google Drive...");
+                try {
+                    const res = await fetch(appConfig.gasUrl, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'get_frame_base64', fileId: frame.id })
+                    });
+                    const data = await res.json();
+                    if (data.status === 'success' && data.dataUrl) {
+                        await new Promise((resolve) => {
+                            const img = new Image();
+                            img.onload = () => {
+                                customFrameImage = img;
+                                resolve();
+                            };
+                            img.src = data.dataUrl;
+                        });
+                    }
+                } catch (e) {
+                    showToast("Gagal memuat gambar frame Drive, memakai template cadangan.");
+                }
+            }
+
+            // Pindah ke layar Studio Photobooth
+            document.getElementById('frame-selection-screen').classList.add('hidden');
+            document.getElementById('photobooth-studio-screen').classList.remove('hidden');
+            document.getElementById('btn-back-frames').classList.remove('hidden');
+
+            const layoutText = currentLayout === 'strip3' ? 'Strip 3 Foto' : 'Kartu 4R (2 Foto)';
+            document.getElementById('active-frame-badge').textContent = `${frame.name} • ${layoutText}`;
+
+            updateShotIndicator();
+            document.getElementById('thumbnails-container').classList.add('hidden');
+            document.getElementById('result-actions').classList.add('hidden');
+            document.getElementById('qr-section').classList.add('hidden');
+
+            if (!video.srcObject) {
+                await initCamera();
+            }
+            renderCompositeCanvas();
+        }
+
+        function showFrameSelectionScreen() {
+            if (isCapturing) return;
+            document.getElementById('photobooth-studio-screen').classList.add('hidden');
+            document.getElementById('btn-back-frames').classList.add('hidden');
+            document.getElementById('frame-selection-screen').classList.remove('hidden');
+        }
 
         async function initCamera() {
             try {
@@ -699,7 +917,7 @@
 
         async function processAndUploadToCloud() {
             if (!appConfig.gasUrl) {
-                alert("URL Google Apps Script belum diisi! Silakan klik ikon Pengaturan (⚙️) di pojok kanan atas untuk menempelkan URL Web App Anda.");
+                showToast("URL Google Apps Script belum diisi! Buka Pengaturan (⚙️).");
                 toggleSettingsModal();
                 return;
             }
@@ -728,11 +946,12 @@
 
                 if (result.status === 'success') {
                     showQrCode(result.viewUrl);
+                    showToast("Berhasil disimpan ke Google Drive!");
                 } else {
-                    alert("Gagal menyimpan ke Drive: " + result.message);
+                    showToast("Gagal menyimpan ke Drive: " + result.message);
                 }
             } catch (err) {
-                alert("Terjadi kesalahan koneksi ke Google Apps Script. Pastikan deployment sudah diset ke 'Anyone'.");
+                showToast("Koneksi ke Google Apps Script gagal. Cek izin deployment 'Anyone'.");
                 console.error(err);
             } finally {
                 btn.disabled = false;
@@ -774,7 +993,7 @@
         function saveSettings() {
             appConfig.coupleName = document.getElementById('cfg-couple').value.trim() || "Kevin & Lala";
             appConfig.eventDate = document.getElementById('cfg-date').value.trim() || "19 DESEMBER 2026";
-            appConfig.gasUrl = document.getElementById('cfg-gas-url').value.trim();
+            appConfig.gasUrl = document.getElementById('cfg-gas-url').value.trim() || DEFAULT_GAS_URL;
 
             localStorage.setItem('pb_couple', appConfig.coupleName);
             localStorage.setItem('pb_date', appConfig.eventDate);
@@ -784,6 +1003,7 @@
             updateConnectionBadge();
             renderCompositeCanvas();
             toggleSettingsModal();
+            showToast("Pengaturan berhasil disimpan!");
         }
 
         function updateHeaderDisplay() {
