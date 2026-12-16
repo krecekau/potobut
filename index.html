@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Wedding Photobooth • Kevin & Lala</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts untuk Tipografi Pernikahan -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- QRCode.js untuk generate QR Scan Tamu -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #faf7f2;
+            color: #3d352e;
+            overflow-x: hidden;
+        }
+        .font-serif-wedding {
+            font-family: 'Cormorant Garamond', serif;
+        }
+        .font-script-wedding {
+            font-family: 'Great Vibes', cursive;
+        }
+        /* Efek cermin pada video preview kamera */
+        .mirror-video {
+            transform: scaleX(-1);
+        }
+        /* Animasi Flash Kamera */
+        @keyframes flashAnim {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        .camera-flash {
+            animation: flashAnim 0.45s ease-out forwards;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1ece1; }
+        ::-webkit-scrollbar-thumb { background: #c5a880; border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-200">
+
+    <!-- FLASH OVERLAY -->
+    <div id="flash-overlay" class="fixed inset-0 bg-white pointer-events-none opacity-0 z-50"></div>
+
+    <!-- HEADER & EVENT CONFIG BAR -->
+    <header class="w-full bg-white/80 backdrop-blur-md border-b border-amber-900/10 px-6 py-3 flex items-center justify-between sticky top-0 z-40">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-800">
+                <i data-lucide="camera" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="font-serif-wedding text-xl font-bold tracking-wide text-amber-950 leading-none" id="header-title">Kevin & Lala</h1>
+                <p class="text-xs text-amber-800/70 tracking-widest uppercase mt-0.5" id="header-date">19 Desember 2026 • AI Photobooth</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <span id="connection-badge" class="hidden md:inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full bg-stone-100 text-stone-600 border border-stone-200">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Lokal
+            </span>
+            <button onclick="toggleSettingsModal()" class="p-2 rounded-full hover:bg-amber-100/70 text-amber-900 transition" title="Pengaturan Acara & API">
+                <i data-lucide="settings" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 flex flex-col lg:flex-row gap-8 items-center justify-center">
+        
+        <!-- KOLOM KIRI: KAMERA & KONTROL -->
+        <div class="w-full lg:w-3/5 flex flex-col items-center">
+            
+            <!-- PILIHAN LAYOUT & FILTER -->
+            <div class="w-full bg-white p-4 rounded-2xl shadow-sm border border-amber-900/10 mb-4 flex flex-wrap gap-4 justify-between items-center">
+                <!-- Layout Selector -->
+                <div>
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-1.5">1. Pilih Format Cetak</label>
+                    <div class="inline-flex rounded-xl bg-stone-100 p-1">
+                        <button onclick="setLayout('strip3')" id="btn-strip3" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-800 text-white shadow-sm">
+                            Strip 3 Foto (Vertikal)
+                        </button>
+                        <button onclick="setLayout('card2')" id="btn-card2" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-stone-600 hover:text-stone-900">
+                            Kartu 4R • 2 Foto (Landscape)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- AI Filter & Retouch Selector -->
+                <div>
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-1.5">2. AI Retouch & Filter</label>
+                    <select id="filter-select" onchange="applyLiveFilter()" class="bg-stone-100 border-0 text-stone-800 text-xs font-semibold rounded-xl px-3.5 py-2 focus:ring-2 focus:ring-amber-600 outline-none">
+                        <option value="glow">✨ AI Soft Beauty Glow (Rekomendasi)</option>
+                        <option value="warm">🥂 Warm Romantic Wedding</option>
+                        <option value="bw">🎬 Classic Editorial B&W</option>
+                        <option value="natural">🌿 Natural Studio</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- VIEWFINDER KAMERA -->
+            <div class="relative w-full aspect-[4/3] bg-stone-900 rounded-3xl overflow-hidden shadow-xl border-4 border-white ring-1 ring-amber-900/10">
+                <video id="webcam" autoplay playsinline class="w-full h-full object-cover mirror-video"></video>
+                
+                <!-- Panduan Framing -->
+                <div class="absolute inset-0 border-2 border-white/20 rounded-2xl m-4 pointer-events-none flex flex-col justify-between p-3">
+                    <div class="flex justify-between items-center">
+                        <span class="bg-black/40 backdrop-blur-sm text-white text-xs px-3 py-1 rounded-full font-medium" id="shot-indicator">
+                            Siap Memotret (0 / 3)
+                        </span>
+                        <span class="bg-amber-600/80 backdrop-blur-sm text-white text-[11px] px-2.5 py-0.5 rounded-full">
+                            Auto-Retouch Aktif
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Countdown Overlay -->
+                <div id="countdown-display" class="hidden absolute inset-0 bg-black/30 backdrop-blur-[2px] flex items-center justify-center">
+                    <span id="countdown-number" class="text-8xl md:text-9xl font-bold text-white drop-shadow-lg animate-bounce">3</span>
+                </div>
+
+                <!-- Camera Error Message -->
+                <div id="camera-error" class="hidden absolute inset-0 bg-stone-900 text-white flex flex-col items-center justify-center p-6 text-center">
+                    <i data-lucide="camera-off" class="w-12 h-12 text-amber-400 mb-3"></i>
+                    <h3 class="font-semibold text-lg">Kamera Tidak Terdeteksi</h3>
+                    <p class="text-sm text-stone-400 mt-1 max-w-md">Pastikan izin kamera di browser sudah aktif, atau gunakan tombol unggah foto manual di bawah.</p>
+                </div>
+            </div>
+
+            <!-- TOMBOL AKSI UTAMA -->
+            <div class="w-full mt-5 flex flex-wrap items-center justify-center gap-3">
+                <button id="btn-start-session" onclick="startPhotoSession()" class="flex items-center gap-2.5 bg-amber-800 hover:bg-amber-900 text-white font-semibold px-8 py-4 rounded-full shadow-lg shadow-amber-900/20 transition transform active:scale-95 text-base">
+                    <i data-lucide="aperture" class="w-5 h-5"></i>
+                    <span>Mulai Foto Sekarang</span>
+                </button>
+
+                <button id="btn-reset-session" onclick="resetSession()" class="hidden flex items-center gap-2 bg-white hover:bg-stone-100 text-stone-700 border border-stone-300 font-semibold px-6 py-4 rounded-full transition">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>Ulangi Sesi</span>
+                </button>
+
+                <!-- Opsi upload frame PNG transparan kustom jika ingin pakai gambar desain sendiri -->
+                <label class="cursor-pointer flex items-center gap-2 bg-white hover:bg-amber-50 text-amber-900 border border-amber-200 font-medium px-4 py-4 rounded-full text-xs transition" title="Upload file PNG frame transparan buatanmu sendiri">
+                    <i data-lucide="image-plus" class="w-4 h-4"></i>
+                    <span>Upload Frame PNG</span>
+                    <input type="file" id="custom-frame-input" accept="image/png" class="hidden" onchange="handleCustomFrameUpload(event)">
+                </label>
+            </div>
+
+            <!-- THUMBNAIL SLOT RETAKE -->
+            <div id="thumbnails-container" class="w-full mt-5 grid grid-cols-3 gap-3 hidden">
+                <!-- Diisi dinamis oleh JS -->
+            </div>
+        </div>
+
+        <!-- KOLOM KANAN: LIVE PREVIEW HASIL STRIP & QR CODE -->
+        <div class="w-full lg:w-2/5 flex flex-col items-center">
+            <div class="bg-white p-5 rounded-3xl shadow-md border border-amber-900/10 flex flex-col items-center w-full max-w-sm">
+                <div class="w-full flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-900">Hasil Photobooth</span>
+                    <span id="ai-status-text" class="text-[11px] text-stone-400 italic">Menunggu jepretan...</span>
+                </div>
+
+                <!-- CANVAS HASIL AKHIR -->
+                <div class="w-full flex justify-center bg-stone-100/80 p-4 rounded-2xl border border-stone-200/70">
+                    <canvas id="final-canvas" class="max-h-[460px] w-auto shadow-lg rounded-sm bg-white"></canvas>
+                </div>
+
+                <!-- PANEL UNDUH & GOOGLE DRIVE -->
+                <div id="result-actions" class="w-full mt-4 space-y-2.5 hidden">
+                    <button onclick="downloadStrip()" class="w-full flex items-center justify-center gap-2 bg-stone-900 hover:bg-black text-white font-semibold py-3 rounded-xl transition text-sm">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Unduh Foto (PNG)</span>
+                    </button>
+
+                    <button id="btn-save-drive" onclick="processAndUploadToCloud()" class="w-full flex items-center justify-center gap-2 bg-amber-100 hover:bg-amber-200 text-amber-950 font-semibold py-3 rounded-xl transition text-sm border border-amber-300">
+                        <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                        <span>Simpan ke Drive & Buat QR</span>
+                    </button>
+                </div>
+
+                <!-- AREA QR CODE UNTUK TAMU -->
+                <div id="qr-section" class="hidden w-full mt-4 pt-4 border-t border-stone-200 flex flex-col items-center text-center">
+                    <p class="text-xs font-semibold text-amber-900 mb-2">Scan QR untuk Unduh di HP Tamu:</p>
+                    <div id="qrcode" class="p-2.5 bg-white border border-stone-200 rounded-xl shadow-sm"></div>
+                    <a id="drive-direct-link" href="#" target="_blank" class="text-xs text-amber-700 underline mt-2 hover:text-amber-900">Buka di Google Drive</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL PENGATURAN ACARA & INTEGRASI GOOGLE APPS SCRIPT -->
+    <div id="settings-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-amber-900/10">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="font-serif-wedding text-2xl font-bold text-amber-950">Pengaturan Acara & Backend</h2>
+                <button onclick="toggleSettingsModal()" class="text-stone-400 hover:text-stone-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-sm">
+                <div>
+                    <label class="block font-semibold text-stone-700 mb-1">Nama Mempelai / Judul Acara</label>
+                    <input type="text" id="cfg-couple" value="Kevin & Lala" class="w-full border border-stone-300 rounded-xl px-3.5 py-2 focus:ring-2 focus:ring-amber-600 outline-none">
+                </div>
+                <div>
+                    <label class="block font-semibold text-stone-700 mb-1">Tanggal & Sub-judul</label>
+                    <input type="text" id="cfg-date" value="19 DESEMBER 2026" class="w-full border border-stone-300 rounded-xl px-3.5 py-2 focus:ring-2 focus:ring-amber-600 outline-none">
+                </div>
+                <div>
+                    <label class="block font-semibold text-stone-700 mb-1">URL Web App Google Apps Script</label>
+                    <input type="url" id="cfg-gas-url" placeholder="https://script.google.com/macros/s/XXXX/exec" class="w-full border border-stone-300 rounded-xl px-3.5 py-2 focus:ring-2 focus:ring-amber-600 outline-none text-xs">
+                    <p class="text-[11px] text-stone-500 mt-1">Tempel URL deployment dari Google Apps Script agar foto otomatis masuk Google Drive & memakai Gemini AI.</p>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end gap-2">
+                <button onclick="saveSettings()" class="bg-amber-800 hover:bg-amber-900 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition">
+                    Simpan Pengaturan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inisialisasi Icon Lucide
+        lucide.createIcons();
+
+        // KONFIGURASI DEFAULT (Dapat diubah lewat tombol Settings di web)
+        let appConfig = {
+            coupleName: localStorage.getItem('pb_couple') || "Kevin & Lala",
+            eventDate: localStorage.getItem('pb_date') || "19 DESEMBER 2026",
+            gasUrl: localStorage.getItem('pb_gas_url') || "", // Isi URL Google Apps Script Anda di sini atau lewat menu Settings
+            aiCaption: "FOREVER & ALWAYS"
+        };
+
+        let currentLayout = 'strip3'; // 'strip3' (3 vertikal) atau 'card2' (2 landscape 4R)
+        let capturedPhotos = []; // Menyimpan data Image/Canvas hasil jepretan
+        let customFrameImage = null; // Jika user mengunggah PNG transparan sendiri
+        let isCapturing = false;
+
+        const video = document.getElementById('webcam');
+        const finalCanvas = document.getElementById('final-canvas');
+        const ctx = finalCanvas.getContext('2d');
+
+        // 1. INISIALISASI KAMERA & UI SAAT HALAMAN DIMUAT
+        window.addEventListener('DOMContentLoaded', () => {
+            updateHeaderDisplay();
+            document.getElementById('cfg-couple').value = appConfig.coupleName;
+            document.getElementById('cfg-date').value = appConfig.eventDate;
+            document.getElementById('cfg-gas-url').value = appConfig.gasUrl;
+            updateConnectionBadge();
+            initCamera();
+            renderCompositeCanvas();
+        });
+
+        async function initCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: { ideal: 1280 }, height: { ideal: 960 }, facingMode: "user" },
+                    audio: false
+                });
+                video.srcObject = stream;
+                applyLiveFilter();
+            } catch (err) {
+                console.error("Gagal akses kamera:", err);
+                document.getElementById('camera-error').classList.remove('hidden');
+            }
+        }
+
+        // 2. FILTER REAL-TIME & AI RETOUCH SIMULATION DI BROWSER
+        function getCanvasFilterString(filterType) {
+            switch (filterType) {
+                case 'glow':
+                    // Soft Beauty Glow: mencerahkan kulit, kontras lembut, sedikit hangat
+                    return 'brightness(1.08) contrast(0.96) saturate(1.08) sepia(0.06)';
+                case 'warm':
+                    // Warm Romantic Wedding
+                    return 'brightness(1.05) contrast(1.04) saturate(1.15) sepia(0.18)';
+                case 'bw':
+                    // Classic Editorial B&W
+                    return 'grayscale(1) contrast(1.18) brightness(1.04)';
+                default:
+                    return 'brightness(1.02) contrast(1.02)';
+            }
+        }
+
+        function applyLiveFilter() {
+            const filterType = document.getElementById('filter-select').value;
+            video.style.filter = getCanvasFilterString(filterType);
+            if (capturedPhotos.length > 0) {
+                renderCompositeCanvas();
+            }
+        }
+
+        // 3. PENGATURAN LAYOUT (3 STRIP VERTIKAL VS 2 LANDSCAPE 4R)
+        function setLayout(layout) {
+            if (isCapturing) return;
+            currentLayout = layout;
+            capturedPhotos = [];
+            customFrameImage = null;
+
+            const btn3 = document.getElementById('btn-strip3');
+            const btn2 = document.getElementById('btn-card2');
+
+            if (layout === 'strip3') {
+                btn3.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-800 text-white shadow-sm";
+                btn2.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-stone-600 hover:text-stone-900";
+            } else {
+                btn2.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-800 text-white shadow-sm";
+                btn3.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-stone-600 hover:text-stone-900";
+            }
+
+            updateShotIndicator();
+            document.getElementById('thumbnails-container').classList.add('hidden');
+            document.getElementById('result-actions').classList.add('hidden');
+            document.getElementById('qr-section').classList.add('hidden');
+            renderCompositeCanvas();
+        }
+
+        function getRequiredShots() {
+            return currentLayout === 'strip3' ? 3 : 2;
+        }
+
+        function updateShotIndicator() {
+            const total = getRequiredShots();
+            document.getElementById('shot-indicator').textContent = `Foto (${capturedPhotos.length} / ${total})`;
+        }
+
+        // 4. ALUR SESI JEPRET BERUNTUN DENGAN HITUNG MUNDUR
+        async function startPhotoSession() {
+            if (isCapturing) return;
+            isCapturing = true;
+            capturedPhotos = [];
+            appConfig.aiCaption = "FOREVER & ALWAYS";
+            
+            document.getElementById('btn-start-session').disabled = true;
+            document.getElementById('btn-start-session').classList.add('opacity-50');
+            document.getElementById('result-actions').classList.add('hidden');
+            document.getElementById('qr-section').classList.add('hidden');
+
+            const totalShots = getRequiredShots();
+
+            for (let i = 0; i < totalShots; i++) {
+                updateShotIndicator();
+                await runCountdown(3);
+                triggerFlash();
+                const photoCanvas = captureFrameFromVideo();
+                capturedPhotos.push(photoCanvas);
+                updateShotIndicator();
+                renderCompositeCanvas();
+                renderRetakeThumbnails();
+
+                if (i < totalShots - 1) {
+                    await sleep(900); // Jeda singkat antar pose
+                }
+            }
+
+            isCapturing = false;
+            document.getElementById('btn-start-session').disabled = false;
+            document.getElementById('btn-start-session').classList.remove('opacity-50');
+            document.getElementById('btn-reset-session').classList.remove('hidden');
+            document.getElementById('result-actions').classList.remove('hidden');
+            document.getElementById('ai-status-text').textContent = "Selesai dirakit!";
+
+            // Jika GAS URL terhubung, minta Gemini AI membuat ucapan personal dari ekspresi foto pertama
+            if (appConfig.gasUrl && capturedPhotos.length > 0) {
+                fetchAiCaptionFromGemini(capturedPhotos[0]);
+            }
+        }
+
+        function runCountdown(seconds) {
+            return new Promise((resolve) => {
+                const overlay = document.getElementById('countdown-display');
+                const numEl = document.getElementById('countdown-number');
+                overlay.classList.remove('hidden');
+
+                let current = seconds;
+                numEl.textContent = current;
+
+                const timer = setInterval(() => {
+                    current--;
+                    if (current > 0) {
+                        numEl.textContent = current;
+                    } else {
+                        clearInterval(timer);
+                        overlay.classList.add('hidden');
+                        resolve();
+                    }
+                }, 1000);
+            });
+        }
+
+        function triggerFlash() {
+            const flash = document.getElementById('flash-overlay');
+            flash.classList.remove('camera-flash');
+            void flash.offsetWidth; // trigger reflow
+            flash.classList.add('camera-flash');
+        }
+
+        function captureFrameFromVideo() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = video.videoWidth || 1280;
+            tempCanvas.height = video.videoHeight || 960;
+            const tCtx = tempCanvas.getContext('2d');
+
+            // Mirror gambar agar sesuai preview kamera
+            tCtx.translate(tempCanvas.width, 0);
+            tCtx.scale(-1, 1);
+            tCtx.drawImage(video, 0, 0, tempCanvas.width, tempCanvas.height);
+
+            return tempCanvas;
+        }
+
+        // 5. FITUR RETAKE PER SLOT FOTO
+        function renderRetakeThumbnails() {
+            const container = document.getElementById('thumbnails-container');
+            container.innerHTML = '';
+            container.classList.remove('hidden');
+
+            capturedPhotos.forEach((canvasItem, index) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = "relative group rounded-xl overflow-hidden border border-stone-300 aspect-[4/3] bg-stone-200";
+                
+                const img = document.createElement('img');
+                img.src = canvasItem.toDataURL('image/jpeg', 0.7);
+                img.className = "w-full h-full object-cover";
+
+                const btnRetake = document.createElement('button');
+                btnRetake.innerHTML = `<span>Ulang #${index + 1}</span>`;
+                btnRetake.className = "absolute inset-0 bg-black/60 text-white text-xs font-semibold opacity-0 group-hover:opacity-100 transition flex items-center justify-center";
+                btnRetake.onclick = () => retakeSingleSlot(index);
+
+                wrapper.appendChild(img);
+                wrapper.appendChild(btnRetake);
+                container.appendChild(wrapper);
+            });
+        }
+
+        async function retakeSingleSlot(index) {
+            if (isCapturing) return;
+            isCapturing = true;
+            await runCountdown(3);
+            triggerFlash();
+            capturedPhotos[index] = captureFrameFromVideo();
+            isCapturing = false;
+            renderCompositeCanvas();
+            renderRetakeThumbnails();
+        }
+
+        function resetSession() {
+            capturedPhotos = [];
+            appConfig.aiCaption = "FOREVER & ALWAYS";
+            updateShotIndicator();
+            document.getElementById('thumbnails-container').classList.add('hidden');
+            document.getElementById('result-actions').classList.add('hidden');
+            document.getElementById('qr-section').classList.add('hidden');
+            document.getElementById('btn-reset-session').classList.add('hidden');
+            renderCompositeCanvas();
+        }
+
+        // 6. ENGINE PENGGABUNGAN FOTO & TEMPLATE WEDDING (CANVAS COMPOSITOR)
+        function renderCompositeCanvas() {
+            const filterType = document.getElementById('filter-select').value;
+            const filterStr = getCanvasFilterString(filterType);
+
+            if (currentLayout === 'strip3') {
+                // FORMAT 1: STRIP 3 FOTO VERTIKAL (600 x 1800 px)
+                finalCanvas.width = 600;
+                finalCanvas.height = 1800;
+
+                // Background kertas Ivory elegan
+                ctx.fillStyle = "#fdfbf7";
+                ctx.fillRect(0, 0, 600, 1800);
+
+                // Garis tepi ganda warna emas sampanye
+                drawGoldDoubleBorder(ctx, 24, 24, 552, 1752);
+
+                // Header atas
+                ctx.fillStyle = "#8c6d46";
+                ctx.font = "600 16px 'Plus Jakarta Sans', sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText("✦  OUR SPECIAL DAY  ✦", 300, 68);
+
+                // Koordinat 3 slot foto vertikal
+                const slots = [
+                    { x: 55, y: 95, w: 490, h: 420 },
+                    { x: 55, y: 555, w: 490, h: 420 },
+                    { x: 55, y: 1015, w: 490, h: 420 }
+                ];
+
+                slots.forEach((slot, idx) => {
+                    drawPhotoInSlot(ctx, capturedPhotos[idx], slot, filterStr, idx + 1);
+                });
+
+                // Area Tipografi Wedding di Bawah
+                drawWeddingFooter(ctx, 300, 1510, false);
+
+            } else {
+                // FORMAT 2: KARTU 4R • 2 FOTO LANDSCAPE ATAS-BAWAH (1200 x 1800 px)
+                finalCanvas.width = 1200;
+                finalCanvas.height = 1800;
+
+                // Background kertas Ivory elegan
+                ctx.fillStyle = "#fdfbf7";
+                ctx.fillRect(0, 0, 1200, 1800);
+
+                // Garis tepi ganda warna emas
+                drawGoldDoubleBorder(ctx, 40, 40, 1120, 1720);
+
+                // Header atas
+                ctx.fillStyle = "#8c6d46";
+                ctx.font = "600 24px 'Plus Jakarta Sans', sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText("✦   OUR SPECIAL DAY   ✦", 600, 105);
+
+                // Koordinat 2 slot foto landscape lebar
+                const slots = [
+                    { x: 100, y: 145, w: 1000, h: 630 },
+                    { x: 100, y: 835, w: 1000, h: 630 }
+                ];
+
+                slots.forEach((slot, idx) => {
+                    drawPhotoInSlot(ctx, capturedPhotos[idx], slot, filterStr, idx + 1);
+                });
+
+                // Area Tipografi Wedding di Bawah
+                drawWeddingFooter(ctx, 600, 1555, true);
+            }
+
+            // Jika pengguna mengunggah frame PNG transparan kustom, timpa di lapisan paling atas
+            if (customFrameImage) {
+                ctx.drawImage(customFrameImage, 0, 0, finalCanvas.width, finalCanvas.height);
+            }
+        }
+
+        function drawPhotoInSlot(context, photoCanvas, slot, filterStr, numberLabel) {
+            context.save();
+            // Frame slot tipis
+            context.strokeStyle = "#c5a880";
+            context.lineWidth = 3;
+            context.strokeRect(slot.x - 3, slot.y - 3, slot.w + 6, slot.h + 6);
+
+            if (photoCanvas) {
+                // Terapkan filter & retouch
+                context.filter = filterStr;
+                
+                // Crop center otomatis (Object-Fit: Cover) agar foto tidak gepeng
+                const imgRatio = photoCanvas.width / photoCanvas.height;
+                const slotRatio = slot.w / slot.h;
+                let sx, sy, sWidth, sHeight;
+
+                if (imgRatio > slotRatio) {
+                    sHeight = photoCanvas.height;
+                    sWidth = sHeight * slotRatio;
+                    sx = (photoCanvas.width - sWidth) / 2;
+                    sy = 0;
+                } else {
+                    sWidth = photoCanvas.width;
+                    sHeight = sWidth / slotRatio;
+                    sx = 0;
+                    sy = (photoCanvas.height - sHeight) / 2;
+                }
+
+                context.drawImage(photoCanvas, sx, sy, sWidth, sHeight, slot.x, slot.y, slot.w, slot.h);
+            } else {
+                // Placeholder sebelum dijepret
+                context.fillStyle = "#f2ede4";
+                context.fillRect(slot.x, slot.y, slot.w, slot.h);
+                context.fillStyle = "#b8a996";
+                context.font = "600 24px 'Plus Jakarta Sans', sans-serif";
+                context.textAlign = "center";
+                context.fillText(`Foto #${numberLabel}`, slot.x + slot.w / 2, slot.y + slot.h / 2);
+            }
+            context.restore();
+        }
+
+        function drawGoldDoubleBorder(context, x, y, w, h) {
+            context.save();
+            context.strokeStyle = "#c5a880";
+            context.lineWidth = 3;
+            context.strokeRect(x, y, w, h);
+            context.lineWidth = 1;
+            context.strokeRect(x + 10, y + 10, w - 20, h - 20);
+            context.restore();
+        }
+
+        function drawWeddingFooter(context, centerX, startY, isLarge) {
+            const scale = isLarge ? 1.55 : 1;
+            context.save();
+            context.textAlign = "center";
+
+            // Subheader
+            context.fillStyle = "#7a6348";
+            context.font = `600 ${Math.round(15 * scale)}px 'Plus Jakarta Sans', sans-serif`;
+            context.fillText("THE WEDDING OF", centerX, startY);
+
+            // Nama Mempelai (Script)
+            context.fillStyle = "#8c6239";
+            context.font = `${Math.round(64 * scale)}px 'Great Vibes', cursive`;
+            context.fillText(appConfig.coupleName, centerX, startY + (62 * scale));
+
+            // Tanggal Acara
+            context.fillStyle = "#6e583f";
+            context.font = `600 ${Math.round(17 * scale)}px 'Plus Jakarta Sans', sans-serif`;
+            context.fillText(appConfig.eventDate, centerX, startY + (102 * scale));
+
+            // Caption AI / Tagline
+            context.fillStyle = "#9c7e58";
+            context.font = `italic 600 ${Math.round(16 * scale)}px 'Cormorant Garamond', serif`;
+            context.fillText(appConfig.aiCaption, centerX, startY + (135 * scale));
+
+            // Ornamen floral sudut sederhana
+            drawCornerFloral(context, isLarge ? 95 : 55, isLarge ? 1710 : 1730, isLarge ? 1.4 : 0.9);
+            drawCornerFloral(context, isLarge ? 1105 : 545, isLarge ? 1710 : 1730, isLarge ? 1.4 : 0.9, true);
+
+            context.restore();
+        }
+
+        function drawCornerFloral(context, x, y, scale, flipX = false) {
+            context.save();
+            context.translate(x, y);
+            if (flipX) context.scale(-1, 1);
+            context.scale(scale, scale);
+
+            // Daun sage
+            context.fillStyle = "#9eb09b";
+            context.beginPath();
+            context.ellipse(18, -12, 16, 7, -0.5, 0, Math.PI * 2);
+            context.fill();
+
+            context.beginPath();
+            context.ellipse(32, -4, 14, 6, -0.2, 0, Math.PI * 2);
+            context.fill();
+
+            // Kelopak mawar krem/blush
+            context.fillStyle = "#ebd5c8";
+            context.beginPath();
+            context.arc(0, -14, 15, 0, Math.PI * 2);
+            context.fill();
+
+            context.fillStyle = "#f7ebe4";
+            context.beginPath();
+            context.arc(-2, -16, 9, 0, Math.PI * 2);
+            context.fill();
+
+            context.restore();
+        }
+
+        function handleCustomFrameUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    customFrameImage = img;
+                    renderCompositeCanvas();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 7. INTEGRASI GEMINI AI & GOOGLE DRIVE VIA GOOGLE APPS SCRIPT
+        async function fetchAiCaptionFromGemini(sampleCanvas) {
+            const statusEl = document.getElementById('ai-status-text');
+            statusEl.textContent = "✨ Gemini AI merangkai ucapan...";
+
+            try {
+                // Kompres gambar sampel agar cepat dikirim ke Apps Script
+                const smallJpeg = sampleCanvas.toDataURL('image/jpeg', 0.5);
+                const response = await fetch(appConfig.gasUrl, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'ai_caption',
+                        image: smallJpeg,
+                        theme: 'romantis dan elegan'
+                    })
+                });
+                const result = await response.json();
+                if (result.caption) {
+                    appConfig.aiCaption = result.caption;
+                    renderCompositeCanvas();
+                    statusEl.textContent = "✨ Ucapan AI ditambahkan!";
+                }
+            } catch (err) {
+                console.warn("AI Caption fallback:", err);
+                statusEl.textContent = "Selesai dirakit!";
+            }
+        }
+
+        async function processAndUploadToCloud() {
+            if (!appConfig.gasUrl) {
+                alert("URL Google Apps Script belum diisi! Silakan klik ikon Pengaturan (⚙️) di pojok kanan atas untuk menempelkan URL Web App Anda.");
+                toggleSettingsModal();
+                return;
+            }
+
+            const btn = document.getElementById('btn-save-drive');
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Mengunggah ke Google Drive...</span>`;
+            lucide.createIcons();
+
+            try {
+                // Gunakan JPEG kualitas 0.92 agar ukuran file ringan (~400KB) sehingga upload ke Apps Script sangat cepat & anti timeout
+                const finalDataUrl = finalCanvas.toDataURL('image/jpeg', 0.92);
+                const fileName = `Wedding_${appConfig.coupleName.replace(/[^a-zA-Z0-9]/g, '')}_${Date.now()}.jpg`;
+
+                const response = await fetch(appConfig.gasUrl, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'upload',
+                        image: finalDataUrl,
+                        fileName: fileName
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    showQrCode(result.viewUrl);
+                } else {
+                    alert("Gagal menyimpan ke Drive: " + result.message);
+                }
+            } catch (err) {
+                alert("Terjadi kesalahan koneksi ke Google Apps Script. Pastikan deployment sudah diset ke 'Anyone'.");
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+                lucide.createIcons();
+            }
+        }
+
+        function showQrCode(url) {
+            const qrSection = document.getElementById('qr-section');
+            const qrContainer = document.getElementById('qrcode');
+            const directLink = document.getElementById('drive-direct-link');
+
+            qrContainer.innerHTML = "";
+            new QRCode(qrContainer, {
+                text: url,
+                width: 140,
+                height: 140,
+                colorDark: "#3d352e",
+                colorLight: "#ffffff"
+            });
+
+            directLink.href = url;
+            qrSection.classList.remove('hidden');
+        }
+
+        function downloadStrip() {
+            const link = document.createElement('a');
+            link.download = `Photobooth_${appConfig.coupleName.replace(/\s+/g, '_')}_${Date.now()}.png`;
+            link.href = finalCanvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // 8. MODAL PENGATURAN
+        function toggleSettingsModal() {
+            document.getElementById('settings-modal').classList.toggle('hidden');
+        }
+
+        function saveSettings() {
+            appConfig.coupleName = document.getElementById('cfg-couple').value.trim() || "Kevin & Lala";
+            appConfig.eventDate = document.getElementById('cfg-date').value.trim() || "19 DESEMBER 2026";
+            appConfig.gasUrl = document.getElementById('cfg-gas-url').value.trim();
+
+            localStorage.setItem('pb_couple', appConfig.coupleName);
+            localStorage.setItem('pb_date', appConfig.eventDate);
+            localStorage.setItem('pb_gas_url', appConfig.gasUrl);
+
+            updateHeaderDisplay();
+            updateConnectionBadge();
+            renderCompositeCanvas();
+            toggleSettingsModal();
+        }
+
+        function updateHeaderDisplay() {
+            document.getElementById('header-title').textContent = appConfig.coupleName;
+            document.getElementById('header-date').textContent = `${appConfig.eventDate} • AI Photobooth`;
+        }
+
+        function updateConnectionBadge() {
+            const badge = document.getElementById('connection-badge');
+            if (appConfig.gasUrl) {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Drive & Gemini Terhubung`;
+                badge.className = "hidden md:inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+            } else {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Lokal (Belum Set URL GAS)`;
+            }
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>
