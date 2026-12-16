@@ -362,7 +362,11 @@
                     <div id="qr-section" class="hidden pt-3 border-t border-stone-100 flex flex-col items-center text-center">
                         <p class="text-xs font-semibold text-stone-600 mb-2" data-i18n="scanQrLabel">Scan QR to Save on Your Phone:</p>
                         <div id="qrcode-box" class="p-3 bg-white rounded-2xl border border-stone-200 shadow-inner"></div>
-                        <a id="drive-direct-link" href="#" target="_blank" class="mt-2 text-xs text-amber-800 underline font-medium" data-i18n="openLinkLabel">Open Direct Link</a>
+                        <div class="mt-2.5 flex flex-wrap items-center justify-center gap-3">
+                            <a id="drive-direct-link" href="#" target="_blank" class="text-xs text-amber-800 underline font-semibold" data-i18n="openLinkLabel">2K Photo Link</a>
+                            <a id="drive-gif-link" href="#" target="_blank" class="hidden text-xs text-amber-700 underline font-semibold">GIF Link</a>
+                            <a id="drive-video-link" href="#" target="_blank" class="hidden text-xs text-stone-700 underline font-semibold">Video Link</a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -721,6 +725,10 @@
         let lastUploadedFileId = "";
         let lastUploadedDriveUrl = "";
         let lastUploadedThumbUrl = "";
+        let lastUploadedGifId = "";
+        let lastUploadedGifUrl = "";
+        let lastUploadedVideoId = "";
+        let lastUploadedVideoUrl = "";
         let wallAutoRefreshTimer = null;
         let wallCarouselAnimId = null;
         let wallCarouselDir = 1;
@@ -743,6 +751,7 @@
         // Variabel Live Motion (Video & GIF)
         let motionMediaRecorder = null;
         let motionRecordedChunks = [];
+        let motionVideoBlob = null;
         let motionVideoBlobUrl = null;
         let motionVideoExt = 'webm';
         let motionGifDataUrl = null;
@@ -792,12 +801,18 @@
             lastUploadedFileId = "";
             lastUploadedDriveUrl = "";
             lastUploadedThumbUrl = "";
+            lastUploadedGifId = "";
+            lastUploadedGifUrl = "";
+            lastUploadedVideoId = "";
+            lastUploadedVideoUrl = "";
 
             const btnSaveDrive = document.getElementById('btn-save-drive');
             btnSaveDrive.disabled = false;
             btnSaveDrive.innerHTML = `<i data-lucide="cloud-upload" class="w-4 h-4"></i> <span>${t('saveQrBtn')}</span>`;
 
             document.getElementById('qr-section').classList.add('hidden');
+            document.getElementById('drive-gif-link').classList.add('hidden');
+            document.getElementById('drive-video-link').classList.add('hidden');
             document.getElementById('qrcode-box').innerHTML = '';
             document.getElementById('input-guest-email').value = '';
             document.getElementById('input-guest-name').value = '';
@@ -1273,6 +1288,7 @@
             motionRecordedChunks = [];
             motionGifFrames = [];
             motionGifDataUrl = null;
+            motionVideoBlob = null;
             if (motionVideoBlobUrl) {
                 URL.revokeObjectURL(motionVideoBlobUrl);
                 motionVideoBlobUrl = null;
@@ -1301,8 +1317,8 @@
                     if (e.data && e.data.size > 0) motionRecordedChunks.push(e.data);
                 };
                 motionMediaRecorder.onstop = () => {
-                    const blob = new Blob(motionRecordedChunks, { type: mimeType });
-                    motionVideoBlobUrl = URL.createObjectURL(blob);
+                    motionVideoBlob = new Blob(motionRecordedChunks, { type: mimeType });
+                    motionVideoBlobUrl = URL.createObjectURL(motionVideoBlob);
                     document.getElementById('motion-video-player').src = motionVideoBlobUrl;
                 };
                 motionMediaRecorder.start(200);
@@ -1613,107 +1629,128 @@
         }
 
         function drawAdaptiveCornerOrnaments(context, width, height, scale) {
-            const margin = width > 1500 ? 155 : 95;
-            const corners = [
-                { x: margin, y: margin, fx: false, fy: false },
-                { x: width - margin, y: margin, fx: true, fy: false },
-                { x: margin, y: height - margin, fx: false, fy: true },
-                { x: width - margin, y: height - margin, fx: true, fy: true }
-            ];
-            corners.forEach(c => drawMotifCluster(context, c.x, c.y, scale, c.fx, c.fy));
-        }
-
-        function drawMotifCluster(context, x, y, scale, flipX, flipY) {
             const theme = activeAdaptiveTheme;
             context.save();
-            context.translate(x, y);
-            if (flipX) context.scale(-1, 1);
-            if (flipY) context.scale(1, -1);
-            context.scale(scale, scale);
+            context.fillStyle = theme.petalColor;
+            context.strokeStyle = theme.borderColor;
+            context.lineWidth = 2 * scale;
 
-            if (theme.motif === 'stars') {
-                context.fillStyle = theme.borderColor;
-                drawSparkleStar(context, 0, 0, 15);
-                context.fillStyle = theme.petalColor;
-                drawSparkleStar(context, 24, -8, 8);
-                drawSparkleStar(context, -8, 24, 8);
-            } else if (theme.motif === 'royal') {
-                context.strokeStyle = theme.borderColor;
-                context.lineWidth = 3;
+            const corners = [
+                { x: 95 * scale, y: 95 * scale },
+                { x: width - 95 * scale, y: 95 * scale },
+                { x: 95 * scale, y: height - 95 * scale },
+                { x: width - 95 * scale, y: height - 95 * scale }
+            ];
+
+            corners.forEach(pt => {
                 context.beginPath();
-                context.arc(0, 0, 20, 0, Math.PI * 0.5);
+                context.arc(pt.x, pt.y, 16 * scale, 0, Math.PI * 2);
+                context.fill();
                 context.stroke();
-                context.fillStyle = theme.petalColor;
-                context.beginPath();
-                context.arc(0, 0, 7, 0, Math.PI * 2);
-                context.fill();
-            } else {
-                context.fillStyle = theme.leafColor;
-                context.beginPath();
-                context.ellipse(16, 5, 14, 5, 0.4, 0, Math.PI * 2);
-                context.fill();
-                context.beginPath();
-                context.ellipse(5, 18, 12, 4.5, 1.1, 0, Math.PI * 2);
-                context.fill();
-
-                context.fillStyle = theme.petalColor;
-                context.beginPath();
-                context.arc(0, 0, 14, 0, Math.PI * 2);
-                context.fill();
-
-                context.fillStyle = theme.bgColor;
-                context.beginPath();
-                context.arc(2, 2, 6, 0, Math.PI * 2);
-                context.fill();
-            }
-
+            });
             context.restore();
         }
 
-        function drawSparkleStar(ctx, cx, cy, r) {
-            ctx.beginPath();
-            ctx.moveTo(cx, cy - r);
-            ctx.quadraticCurveTo(cx, cy, cx + r, cy);
-            ctx.quadraticCurveTo(cx, cy, cx, cy + r);
-            ctx.quadraticCurveTo(cx, cy, cx - r, cy);
-            ctx.quadraticCurveTo(cx, cy, cx, cy - r);
-            ctx.fill();
+        // HELPER KONVERSI BLOB KE DATA URL UNTUK UPLOAD VIDEO KE DRIVE
+        function blobToDataUrl(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
         }
 
-        // 7. INTEGRASI GEMINI AI (UCAPAN PERSONAL)
-        async function fetchAiCaptionFromGemini(sampleCanvas) {
-            try {
-                const smallCanvas = document.createElement('canvas');
-                smallCanvas.width = 320;
-                smallCanvas.height = 240;
-                smallCanvas.getContext('2d').drawImage(sampleCanvas, 0, 0, 320, 240);
-                const compressedBase64 = smallCanvas.toDataURL('image/jpeg', 0.6);
+        // HELPER UPLOAD SEMUA ASET (FOTO 2K, GIF, VIDEO) KE SUBFOLDER DRIVE MASING-MASING
+        async function ensureAllMediaUploadedToDrive() {
+            const cleanCouple = appConfig.coupleName.replace(/[^a-zA-Z0-9]/g, '');
+            const stamp = Date.now();
+            const tasks = [];
 
-                const res = await fetch(appConfig.gasUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: backendPayload({
-                        action: 'ai_caption',
-                        image: compressedBase64,
-                        lang: currentLang
+            // 1. Upload Foto 2K ke subfolder Photos_2K
+            if (!lastUploadedFileId) {
+                const finalDataUrl = finalCanvas.toDataURL('image/jpeg', 0.94);
+                const photoName = `Wedding_2K_${cleanCouple}_${stamp}.jpg`;
+                tasks.push(
+                    fetch(appConfig.gasUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: backendPayload({
+                            action: 'upload',
+                            mediaType: 'photo',
+                            image: finalDataUrl,
+                            fileName: photoName
+                        })
                     })
-                });
-                const data = await res.json();
-                if (data.caption && capturedPhotos.length > 0) {
-                    appConfig.aiCaption = data.caption.toUpperCase();
-                    renderCompositeCanvas();
-
-                    const wishCard = document.getElementById('ai-wish-card');
-                    const wishText = document.getElementById('ai-wish-text');
-                    wishText.textContent = `"${data.caption}"`;
-                    wishCard.classList.remove('hidden');
-                }
-            } catch (e) {
-                console.warn("Note fallback:", e);
+                    .then(r => r.json())
+                    .then(res => {
+                        if (res.status === 'success') {
+                            lastUploadedFileId = res.fileId || "";
+                            lastUploadedDriveUrl = res.viewUrl || "";
+                            lastUploadedThumbUrl = res.thumbUrl || "";
+                        } else {
+                            throw new Error(res.message || "Photo upload failed");
+                        }
+                    })
+                );
             }
+
+            // 2. Upload Animated GIF ke subfolder Live_GIFs (jika siap)
+            if (!lastUploadedGifId && motionGifDataUrl) {
+                const gifName = `Wedding_GIF_${cleanCouple}_${stamp}.gif`;
+                tasks.push(
+                    fetch(appConfig.gasUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: backendPayload({
+                            action: 'upload',
+                            mediaType: 'gif',
+                            image: motionGifDataUrl,
+                            fileName: gifName
+                        })
+                    })
+                    .then(r => r.json())
+                    .then(res => {
+                        if (res.status === 'success') {
+                            lastUploadedGifId = res.fileId || "";
+                            lastUploadedGifUrl = res.viewUrl || "";
+                        }
+                    })
+                    .catch(e => console.warn("GIF upload skipped:", e))
+                );
+            }
+
+            // 3. Upload HD Video ke subfolder Live_Videos (jika tersedia)
+            if (!lastUploadedVideoId && motionVideoBlob && motionVideoBlob.size < 16000000) {
+                tasks.push(
+                    blobToDataUrl(motionVideoBlob).then(videoDataUrl => {
+                        const videoName = `Wedding_Video_${cleanCouple}_${stamp}.${motionVideoExt}`;
+                        return fetch(appConfig.gasUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: backendPayload({
+                                action: 'upload',
+                                mediaType: 'video',
+                                image: videoDataUrl,
+                                fileName: videoName
+                            })
+                        });
+                    })
+                    .then(r => r.json())
+                    .then(res => {
+                        if (res.status === 'success') {
+                            lastUploadedVideoId = res.fileId || "";
+                            lastUploadedVideoUrl = res.viewUrl || "";
+                        }
+                    })
+                    .catch(e => console.warn("Video upload skipped:", e))
+                );
+            }
+
+            await Promise.all(tasks);
         }
 
-        // 8. SIMPAN KE GOOGLE DRIVE & BUAT QR CODE
+        // 8. SIMPAN KE GOOGLE DRIVE (3 SUBFOLDER) & BUAT QR CODE
         async function processAndUploadToCloud() {
             resetKioskIdle();
             if (!appConfig.gasUrl) {
@@ -1728,32 +1765,18 @@
             if (window.lucide) lucide.createIcons();
 
             try {
-                const finalDataUrl = finalCanvas.toDataURL('image/jpeg', 0.94);
-                const fileName = `Wedding_2K_${appConfig.coupleName.replace(/[^a-zA-Z0-9]/g, '')}_${Date.now()}.jpg`;
+                await ensureAllMediaUploadedToDrive();
 
-                const response = await fetch(appConfig.gasUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: backendPayload({
-                        action: 'upload',
-                        image: finalDataUrl,
-                        fileName: fileName
-                    })
-                });
-
-                const result = await response.json();
-
-                if (result.status === 'success') {
-                    lastUploadedFileId = result.fileId || "";
-                    lastUploadedDriveUrl = result.viewUrl;
-                    lastUploadedThumbUrl = result.thumbUrl || "";
+                if (lastUploadedDriveUrl) {
                     const qrSection = document.getElementById('qr-section');
                     const qrBox = document.getElementById('qrcode-box');
                     const directLink = document.getElementById('drive-direct-link');
+                    const gifLink = document.getElementById('drive-gif-link');
+                    const videoLink = document.getElementById('drive-video-link');
 
                     qrBox.innerHTML = '';
                     new QRCode(qrBox, {
-                        text: result.viewUrl,
+                        text: lastUploadedDriveUrl,
                         width: 150,
                         height: 150,
                         colorDark: "#2c2520",
@@ -1761,12 +1784,21 @@
                         correctLevel: QRCode.CorrectLevel.M
                     });
 
-                    directLink.href = result.viewUrl;
+                    directLink.href = lastUploadedDriveUrl;
+                    if (lastUploadedGifUrl) {
+                        gifLink.href = lastUploadedGifUrl;
+                        gifLink.classList.remove('hidden');
+                    }
+                    if (lastUploadedVideoUrl) {
+                        videoLink.href = lastUploadedVideoUrl;
+                        videoLink.classList.remove('hidden');
+                    }
+
                     qrSection.classList.remove('hidden');
                     btn.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-700"></i> <span>${t('savedDrive')}</span>`;
                     if (window.lucide) lucide.createIcons();
                 } else {
-                    throw new Error(result.message || "Upload failed");
+                    throw new Error("Upload failed");
                 }
             } catch (err) {
                 showToast("Upload failed: " + err.message);
@@ -1776,7 +1808,7 @@
             }
         }
 
-        // 9. KIRIM HASIL FOTO 2K KE EMAIL TAMU
+        // 9. KIRIM HASIL FOTO 2K, GIF & VIDEO KE EMAIL TAMU
         async function sendPhotoToEmail() {
             resetKioskIdle();
             const emailInput = document.getElementById('input-guest-email');
@@ -1799,15 +1831,22 @@
             if (window.lucide) lucide.createIcons();
 
             try {
+                // Pastikan Foto 2K, GIF, dan Video sudah tersimpan ke subfolder Drive
+                await ensureAllMediaUploadedToDrive();
+
                 const fileName = `Wedding_2K_${appConfig.coupleName.replace(/[^a-zA-Z0-9]/g, '')}_${Date.now()}.jpg`;
                 const payloadObj = {
                     action: 'send_email',
                     email: email,
                     fileName: fileName,
-                    fileId: lastUploadedFileId
+                    fileId: lastUploadedFileId,
+                    photoUrl: lastUploadedDriveUrl,
+                    gifFileId: lastUploadedGifId,
+                    gifUrl: lastUploadedGifUrl,
+                    videoFileId: lastUploadedVideoId,
+                    videoUrl: lastUploadedVideoUrl
                 };
 
-                // Kirim gambar hanya jika belum terunggah di Drive
                 if (!lastUploadedFileId) {
                     payloadObj.image = finalCanvas.toDataURL('image/jpeg', 0.92);
                 }
