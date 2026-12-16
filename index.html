@@ -14,8 +14,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <!-- Gifshot untuk merangkai Live Motion menjadi Animated GIF di browser -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gifshot/0.4.5/gifshot.min.js"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Lucide Icons (Pinned Version) -->
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -30,7 +30,7 @@
             font-family: 'Great Vibes', cursive;
         }
         /* Efek cermin pada video preview kamera depan */
-        #webcam {
+        #webcam.mirror-mode {
             transform: scaleX(-1);
         }
         /* Animasi flash layar saat jepret */
@@ -41,7 +41,6 @@
         .flash-effect {
             animation: flashAnim 0.45s ease-out forwards;
         }
-        /* Custom scrollbar lembut */
         ::-webkit-scrollbar {
             width: 6px;
         }
@@ -55,6 +54,12 @@
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-amber-200 selection:text-amber-900">
+
+    <!-- PRELOADER FONT TERSEMBUNYI AGAR FONT CANVAS TERMUAT SEMPURNA -->
+    <div aria-hidden="true" class="fixed -top-96 left-0 opacity-0 pointer-events-none select-none">
+        <span class="font-script-wedding text-4xl">Kevin & Lala</span>
+        <span class="font-serif-wedding italic font-semibold text-xl">Forever & Always</span>
+    </div>
 
     <!-- OVERLAY FLASH LAYAR -->
     <div id="flash-overlay" class="fixed inset-0 bg-white pointer-events-none opacity-0 z-50"></div>
@@ -86,7 +91,7 @@
                 <!-- Kiosk Auto-Reset Countdown Pill -->
                 <span id="kiosk-timer-badge" class="hidden items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
                     <i data-lucide="timer" class="w-3 h-3"></i>
-                    <span id="kiosk-timer-text">45s</span>
+                    <span id="kiosk-timer-text">75s</span>
                 </span>
 
                 <button id="btn-back-gallery" onclick="backToFrameGallery()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition">
@@ -110,7 +115,7 @@
                     <span id="lang-label">EN</span>
                 </button>
 
-                <button onclick="toggleSettingsModal()" class="p-2 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 transition" title="Settings">
+                <button onclick="requestOpenSettings()" class="p-2 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 transition" title="Admin Settings">
                     <i data-lucide="settings" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -145,9 +150,7 @@
         </div>
 
         <!-- Grid Kartu Pilihan Frame -->
-        <div id="frame-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Kartu frame dirender otomatis lewat JS -->
-        </div>
+        <div id="frame-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
 
     <!-- LANGKAH 2: STUDIO KAMERA & HASIL PHOTOBOOTH -->
@@ -158,7 +161,6 @@
 
             <!-- Bar Info Frame Terpilih & Pilihan Filter -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-900/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <!-- Info Frame Aktif -->
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5" data-i18n="selectedFrameLabel">Selected Frame</label>
                     <div class="flex items-center justify-between bg-amber-50/70 border border-amber-200/80 rounded-xl px-3 py-2">
@@ -170,7 +172,6 @@
                     </div>
                 </div>
 
-                <!-- Filter & Tone -->
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5" data-i18n="toneLabel">Tone & Retouch Filter</label>
                     <select id="filter-select" onchange="applyLiveFilter()" class="w-full py-2.5 px-3 rounded-xl border border-stone-200 bg-stone-50 text-xs font-semibold text-stone-700 focus:outline-none focus:ring-2 focus:ring-amber-400">
@@ -202,7 +203,7 @@
 
             <!-- Viewport Kamera Live -->
             <div class="relative w-full bg-stone-900 rounded-3xl overflow-hidden shadow-lg border-4 border-white aspect-[4/3] flex items-center justify-center">
-                <video id="webcam" autoplay playsinline muted class="w-full h-full object-cover transition duration-300"></video>
+                <video id="webcam" autoplay playsinline muted class="w-full h-full object-cover transition duration-300 mirror-mode"></video>
 
                 <!-- Panduan Framing Halus -->
                 <div class="absolute inset-4 border border-white/25 rounded-2xl pointer-events-none flex flex-col justify-between p-3">
@@ -210,7 +211,6 @@
                         <span id="shot-indicator" class="bg-black/40 backdrop-blur-sm px-3 py-1 rounded-full">Ready • 0 / 3 Shots</span>
                         <span id="ai-status-text" class="bg-amber-900/60 backdrop-blur-sm px-3 py-1 rounded-full text-amber-100">2K Ultra-HD + Live Motion</span>
                     </div>
-                    <!-- Prompt Pose Aktif di Bawah Layar Kamera Saat Sesi Berjalan -->
                     <div id="live-pose-pill" class="self-center bg-black/55 backdrop-blur-md text-white px-4 py-1.5 rounded-full text-xs font-semibold border border-white/20 shadow-lg">
                         ✨ Ready to Shine!
                     </div>
@@ -264,7 +264,7 @@
                     <canvas id="final-canvas" class="max-h-[480px] w-auto rounded-lg shadow-md bg-white"></canvas>
                 </div>
 
-                <!-- KARTU UCAPAN PERSONAL GEMINI (MUNCUL SETELAH FOTO SELESAI) -->
+                <!-- KARTU UCAPAN PERSONAL GEMINI -->
                 <div id="ai-wish-card" class="hidden w-full mt-3.5 p-3 rounded-xl bg-amber-50/90 border border-amber-200/80 text-center">
                     <span id="ai-wish-badge" class="block text-[10px] font-bold uppercase tracking-widest text-amber-800/70 mb-0.5" data-i18n="personalNoteLabel">✨ Personalized Wedding Note</span>
                     <p id="ai-wish-text" class="font-serif-wedding italic text-base font-semibold text-amber-950">"Forever & Always"</p>
@@ -322,7 +322,7 @@
                     <!-- KIRIM LANGSUNG VIA EMAIL -->
                     <div class="pt-1">
                         <div class="flex gap-2">
-                            <input id="input-guest-email" type="email" placeholder="guest@email.com" onfocus="pauseKioskTimer()" class="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-300 bg-stone-50 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <input id="input-guest-email" type="email" placeholder="guest@email.com" oninput="resetKioskIdle()" class="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-300 bg-stone-50 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
                             <button id="btn-send-email" onclick="sendPhotoToEmail()" class="px-4 py-2.5 rounded-xl bg-amber-800 hover:bg-amber-950 text-white font-semibold text-xs flex items-center gap-1.5 shrink-0 transition">
                                 <i data-lucide="mail" class="w-3.5 h-3.5"></i>
                                 <span data-i18n="sendEmailBtn">Send Email</span>
@@ -342,8 +342,8 @@
                                 <span data-i18n="aiWishHelperBtn">AI Wish Helper</span>
                             </button>
                         </div>
-                        <input id="input-guest-name" type="text" placeholder="Your Name (e.g. Andi & Putri)" onfocus="pauseKioskTimer()" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-400">
-                        <textarea id="input-guest-wish" rows="2" placeholder="Write your wedding wishes for Kevin & Lala..." onfocus="pauseKioskTimer()" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+                        <input id="input-guest-name" type="text" placeholder="Your Name (e.g. Andi & Putri)" oninput="resetKioskIdle()" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        <textarea id="input-guest-wish" rows="2" placeholder="Write your wedding wishes for Kevin & Lala..." oninput="resetKioskIdle()" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
                         <button id="btn-save-guestbook" onclick="submitGuestbookWish()" class="w-full py-2 rounded-xl bg-amber-900 hover:bg-black text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
                             <i data-lucide="send" class="w-3.5 h-3.5"></i>
                             <span data-i18n="saveWishBtn">Sign Guestbook & Post to Wall</span>
@@ -368,7 +368,7 @@
         <div class="max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-stone-800">
             <div>
                 <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-400">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> LIVE WEDDING WALL
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> LIVE WEDDING WALL • AUTO-SYNC
                 </span>
                 <h2 class="font-serif-wedding text-3xl sm:text-4xl font-bold text-white mt-0.5">The Wedding of <span id="wall-couple-name">Kevin & Lala</span></h2>
             </div>
@@ -385,17 +385,31 @@
 
         <div id="wall-loading" class="py-20 text-center text-stone-400">
             <div class="inline-block w-8 h-8 border-4 border-stone-700 border-t-amber-400 rounded-full animate-spin mb-3"></div>
-            <p class="text-sm">Loading latest wedding memories...</p>
+            <p class="text-sm" data-i18n="wallLoadingText">Loading latest wedding memories...</p>
         </div>
 
-        <div id="wall-grid" class="max-w-7xl w-full mx-auto mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            <!-- Item galeri live dirender lewat JS -->
+        <div id="wall-grid" class="max-w-7xl w-full mx-auto mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </div>
+
+    <!-- MODAL PIN ADMIN -->
+    <div id="pin-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl border border-stone-100 text-center">
+            <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-900 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="lock" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-serif-wedding text-xl font-bold text-stone-900">Admin Access</h3>
+            <p class="text-xs text-stone-500 mt-1 mb-4">Enter 4-digit PIN to open settings</p>
+            <input id="input-admin-pin" type="password" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="w-full text-center tracking-widest text-lg font-bold px-3 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500 mb-3">
+            <div class="flex gap-2">
+                <button onclick="document.getElementById('pin-modal').classList.add('hidden')" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-stone-100 text-stone-600">Cancel</button>
+                <button onclick="verifyAdminPin()" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-amber-900 text-white">Unlock</button>
+            </div>
         </div>
     </div>
 
     <!-- MODAL PENGATURAN ACARA & APPS SCRIPT -->
     <div id="settings-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-100">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-100 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="font-serif-wedding text-2xl font-bold text-stone-900" data-i18n="settingsTitle">Event & System Settings</h2>
                 <button onclick="toggleSettingsModal()" class="p-1.5 rounded-full hover:bg-stone-100 text-stone-500">
@@ -420,11 +434,28 @@
                     </div>
                 </div>
 
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-stone-700 mb-1">API Secret Token (Optional)</label>
+                        <input id="input-api-token" type="password" placeholder="Optional backend token" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-stone-700 mb-1">Admin PIN</label>
+                        <input id="input-new-pin" type="text" value="1912" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs">
+                    </div>
+                </div>
+
+                <!-- Pemilih Perangkat Kamera -->
+                <div>
+                    <label class="block font-semibold text-stone-700 mb-1" data-i18n="cameraSelectLabel">Camera Device</label>
+                    <select id="input-camera-device" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-stone-50 text-xs"></select>
+                </div>
+
                 <!-- Kiosk Auto-Reset Mode -->
                 <div class="flex items-center justify-between p-3 rounded-xl bg-stone-50 border border-stone-200">
                     <div>
-                        <p class="font-semibold text-stone-800 text-xs" data-i18n="kioskModeLabel">Kiosk Auto-Reset (45s)</p>
-                        <p class="text-[11px] text-stone-500" data-i18n="kioskModeDesc">Automatically return to frame gallery after session ends.</p>
+                        <p class="font-semibold text-stone-800 text-xs" data-i18n="kioskModeLabel">Kiosk Auto-Reset (75s)</p>
+                        <p class="text-[11px] text-stone-500" data-i18n="kioskModeDesc">Automatically return to frame gallery after idle timeout.</p>
                     </div>
                     <input id="input-kiosk-mode" type="checkbox" class="w-4 h-4 accent-amber-800 rounded">
                 </div>
@@ -438,13 +469,21 @@
     </div>
 
     <script>
-        // INISIALISASI IKON
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
 
-        // LINK GOOGLE APPS SCRIPT DEFAULT
         const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxjhhiY4ulZiOyKd1CVsRLQeM74C8D9l8FsORiDg4Q-R1VAcP6D2cu7W2MUehKl7Q00/exec";
 
-        // KAMUS DWIBAHASA (ENGLISH & BAHASA INDONESIA)
+        // HELPER ANTI-XSS
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // KAMUS DWIBAHASA LENGKAP (ENGLISH & BAHASA INDONESIA)
         let currentLang = localStorage.getItem('pb_lang') || 'en';
         const I18N = {
             en: {
@@ -466,6 +505,7 @@
                 camBlockedTitle: "Camera Access Needed",
                 camBlockedDesc: "Please allow camera permission in your browser to start the photobooth.",
                 retryCamBtn: "Try Camera Again",
+                camNotReadyToast: "Camera is still warming up, please wait a second.",
                 startBtn: "Start Photo Session",
                 retakeAllBtn: "Retake All",
                 retakeSlotHint: "Click a photo below if you want to retake a specific shot:",
@@ -484,10 +524,13 @@
                 invalidEmailToast: "Please enter a valid email address.",
                 guestbookTitle: "Digital Wedding Guestbook",
                 aiWishHelperBtn: "AI Wish Helper",
+                writingWish: "Writing...",
+                savingWish: "Saving...",
                 saveWishBtn: "Sign Guestbook & Post to Wall",
                 wishSavedToast: "Thank you! Your wish is posted to the Wedding Wall.",
                 refreshWallBtn: "Refresh Feed",
-                stylingFrameStatus: "Styling Custom Frame (max 10s)...",
+                wallLoadingText: "Loading latest wedding memories...",
+                stylingFrameStatus: "Styling Custom Frame...",
                 adaptiveAppliedBadge: "✨ AI-Styled Frame & Note",
                 scanQrLabel: "Scan QR to Save on Your Phone:",
                 openLinkLabel: "Open Direct Link",
@@ -495,8 +538,9 @@
                 gasUrlLabel: "Google Apps Script Web App URL",
                 coupleNameLabel: "Couple / Event Name",
                 eventDateLabel: "Event Date",
-                kioskModeLabel: "Kiosk Auto-Reset (45s)",
-                kioskModeDesc: "Automatically return to frame gallery after session ends.",
+                cameraSelectLabel: "Camera Device",
+                kioskModeLabel: "Kiosk Auto-Reset (75s)",
+                kioskModeDesc: "Automatically return to frame gallery after idle timeout.",
                 cancelBtn: "Cancel",
                 saveSettingsBtn: "Save Settings",
                 selectThisFrame: "Select Frame →",
@@ -510,7 +554,8 @@
                 savingDrive: "Uploading 2K Photo...",
                 savedDrive: "Saved! Scan QR Below",
                 syncedToast: "Frame collection updated!",
-                settingsSavedToast: "Settings saved!"
+                settingsSavedToast: "Settings saved!",
+                wrongPinToast: "Incorrect Admin PIN."
             },
             id: {
                 changeFrameBtn: "Ganti Frame",
@@ -531,6 +576,7 @@
                 camBlockedTitle: "Akses Kamera Diperlukan",
                 camBlockedDesc: "Izinkan akses kamera pada browser untuk memulai photobooth.",
                 retryCamBtn: "Coba Kamera Lagi",
+                camNotReadyToast: "Kamera sedang bersiap, tunggu sebentar...",
                 startBtn: "Mulai Sesi Foto",
                 retakeAllBtn: "Ulangi Semua",
                 retakeSlotHint: "Klik foto di bawah jika ingin mengulang pose tertentu:",
@@ -549,10 +595,13 @@
                 invalidEmailToast: "Masukkan alamat email yang valid.",
                 guestbookTitle: "Buku Tamu Digital",
                 aiWishHelperBtn: "Bantu Tulis Doa",
+                writingWish: "Menulis...",
+                savingWish: "Menyimpan...",
                 saveWishBtn: "Kirim Doa ke Buku Tamu",
                 wishSavedToast: "Terima kasih! Ucapanmu tampil di Wedding Wall.",
                 refreshWallBtn: "Segarkan Galeri",
-                stylingFrameStatus: "Menyesuaikan Desain Frame (maks 10 dtk)...",
+                wallLoadingText: "Memuat galeri kenangan terbaru...",
+                stylingFrameStatus: "Menyesuaikan Desain Frame...",
                 adaptiveAppliedBadge: "✨ Desain Frame & Ucapan AI",
                 scanQrLabel: "Scan QR untuk Unduh di HP:",
                 openLinkLabel: "Buka Tautan Langsung",
@@ -560,8 +609,9 @@
                 gasUrlLabel: "URL Web App Google Apps Script",
                 coupleNameLabel: "Nama Pasangan / Acara",
                 eventDateLabel: "Tanggal Acara",
-                kioskModeLabel: "Auto-Reset Kiosk (45 dtk)",
-                kioskModeDesc: "Otomatis kembali ke layar pilih frame setelah sesi selesai.",
+                cameraSelectLabel: "Perangkat Kamera",
+                kioskModeLabel: "Auto-Reset Kiosk (75 dtk)",
+                kioskModeDesc: "Otomatis kembali ke layar pilih frame jika tidak ada aktivitas.",
                 cancelBtn: "Batal",
                 saveSettingsBtn: "Simpan Pengaturan",
                 selectThisFrame: "Pilih Frame Ini →",
@@ -575,11 +625,11 @@
                 savingDrive: "Mengunggah Foto 2K...",
                 savedDrive: "Tersimpan! Scan QR di Bawah",
                 syncedToast: "Koleksi frame diperbarui!",
-                settingsSavedToast: "Pengaturan tersimpan!"
+                settingsSavedToast: "Pengaturan tersimpan!",
+                wrongPinToast: "PIN Admin salah."
             }
         };
 
-        // BANK IDE POSE COACH (EN & ID)
         const POSE_IDEAS = {
             en: [
                 ["Classic Royal Smile & Warm Glance", "Sweet Finger Hearts Together", "Joyful Party Celebration Face!"],
@@ -642,14 +692,15 @@
         let frameDataUrlCache = {};
         let currentGalleryFilter = 'all';
         let isCapturing = false;
+        let lastUploadedFileId = "";
         let lastUploadedDriveUrl = "";
         let lastUploadedThumbUrl = "";
+        let wallAutoRefreshTimer = null;
 
-        // Kiosk Auto-Reset Timer
+        // Kiosk Auto-Reset Timer (75 detik idle)
         let kioskInterval = null;
-        let kioskSecondsLeft = 45;
+        let kioskSecondsLeft = 75;
 
-        // Tema adaptif dinamis untuk Built-in Frame
         const DEFAULT_ADAPTIVE_THEME = {
             bgColor: "#fdfbf7",
             borderColor: "#c5a880",
@@ -660,10 +711,11 @@
         };
         let activeAdaptiveTheme = { ...DEFAULT_ADAPTIVE_THEME };
 
-        // Variabel untuk Live Motion Recording (Video & GIF)
+        // Variabel Live Motion (Video & GIF)
         let motionMediaRecorder = null;
         let motionRecordedChunks = [];
         let motionVideoBlobUrl = null;
+        let motionVideoExt = 'webm';
         let motionGifDataUrl = null;
         let motionGifFrames = [];
         let motionFrameInterval = null;
@@ -674,16 +726,24 @@
         const finalCanvas = document.getElementById('final-canvas');
         const ctx = finalCanvas.getContext('2d');
 
-        // KONFIGURASI TERSIMPAN DI BROWSER
         let appConfig = {
             gasUrl: localStorage.getItem('pb_gas_url') || DEFAULT_GAS_URL,
             coupleName: localStorage.getItem('pb_couple_name') || 'Kevin & Lala',
             eventDate: localStorage.getItem('pb_event_date') || '19 DECEMBER 2026',
+            apiToken: localStorage.getItem('pb_api_token') || '',
+            adminPin: localStorage.getItem('pb_admin_pin') || '1912',
+            cameraId: localStorage.getItem('pb_camera_id') || '',
             kioskMode: localStorage.getItem('pb_kiosk_mode') === 'true',
             aiCaption: "FOREVER & ALWAYS"
         };
 
-        // Helper Notifikasi Toast
+        function backendPayload(extra) {
+            return JSON.stringify({
+                token: appConfig.apiToken,
+                ...extra
+            });
+        }
+
         function showToast(msg) {
             const banner = document.getElementById('toast-banner');
             const text = document.getElementById('toast-message');
@@ -698,15 +758,54 @@
             }, 3200);
         }
 
+        // FUNGSI RESET UI HASIL ANTAR TAMU (PERBAIKAN BUG #1, #2, #10)
+        function resetResultUI() {
+            lastUploadedFileId = "";
+            lastUploadedDriveUrl = "";
+            lastUploadedThumbUrl = "";
+
+            const btnSaveDrive = document.getElementById('btn-save-drive');
+            btnSaveDrive.disabled = false;
+            btnSaveDrive.innerHTML = `<i data-lucide="cloud-upload" class="w-4 h-4"></i> <span>${t('saveQrBtn')}</span>`;
+
+            document.getElementById('qr-section').classList.add('hidden');
+            document.getElementById('qrcode-box').innerHTML = '';
+            document.getElementById('input-guest-email').value = '';
+            document.getElementById('input-guest-name').value = '';
+            document.getElementById('input-guest-wish').value = '';
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // PRELOAD FONT SEBELUM RENDER CANVAS (PERBAIKAN BUG #5)
+        async function ensureFontsLoaded() {
+            try {
+                if (document.fonts && document.fonts.load) {
+                    await Promise.all([
+                        document.fonts.load("62px 'Great Vibes'"),
+                        document.fonts.load("600 30px 'Plus Jakarta Sans'"),
+                        document.fonts.load("italic 600 24px 'Cormorant Garamond'")
+                    ]);
+                }
+            } catch (e) {}
+        }
+
         // 1. INISIALISASI HALAMAN AWAL
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
+            await ensureFontsLoaded();
             loadSettingsToUI();
             applyLanguage();
             renderGalleryCards();
             loadFramesFromDrive(false);
+
+            // Jika dibuka dengan ?wall=1 (untuk TV Venue), langsung tampilkan Wedding Wall
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('wall') === '1') {
+                openWeddingWall();
+            }
         });
 
-        // 2. GALERI PEMILIHAN FRAME DARI GOOGLE DRIVE (INSTANT CACHE)
+        // 2. GALERI PEMILIHAN FRAME DARI GOOGLE DRIVE
         async function loadFramesFromDrive(showLoading = false) {
             const gridEl = document.getElementById('frame-cards-grid');
             const loadingEl = document.getElementById('gallery-loading');
@@ -723,7 +822,7 @@
                     const res = await fetch(appConfig.gasUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ action: 'get_frames' })
+                        body: backendPayload({ action: 'get_frames' })
                     });
                     const data = await res.json();
                     if (data.status === 'success' && Array.isArray(data.frames)) {
@@ -787,6 +886,7 @@
                 card.className = "group bg-white rounded-3xl p-4 border border-amber-900/10 shadow-sm hover:shadow-xl hover:border-amber-400 transition cursor-pointer flex flex-col justify-between";
                 card.onclick = () => selectFrameAndEnterStudio(frame);
 
+                const safeName = escapeHtml(frame.name);
                 const badgeText = isStrip ? t('strip3Desc') : t('card2Desc');
                 const previewHtml = frame.isBuiltin
                     ? `<div class="w-full h-64 rounded-2xl bg-[#fdfbf7] border-2 border-amber-300/70 flex flex-col items-center justify-center p-4 relative overflow-hidden">
@@ -799,7 +899,7 @@
                         <span class="mt-3 text-[11px] font-semibold text-amber-800">${t('builtinTag')}</span>
                        </div>`
                     : `<div class="w-full h-64 rounded-2xl bg-stone-100 border border-stone-200 flex items-center justify-center p-3 overflow-hidden relative">
-                        <img src="${frame.thumbUrl}" alt="${frame.name}" class="max-h-full w-auto object-contain rounded-lg shadow-sm group-hover:scale-105 transition duration-300" loading="lazy">
+                        <img src="${escapeHtml(frame.thumbUrl)}" alt="${safeName}" class="max-h-full w-auto object-contain rounded-lg shadow-sm group-hover:scale-105 transition duration-300" loading="lazy">
                        </div>`;
 
                 card.innerHTML = `
@@ -807,7 +907,7 @@
                         ${previewHtml}
                         <div class="mt-3.5 flex items-start justify-between gap-2">
                             <div>
-                                <h3 class="font-serif-wedding text-xl font-bold text-stone-900 group-hover:text-amber-800 transition">${frame.name}</h3>
+                                <h3 class="font-serif-wedding text-xl font-bold text-stone-900 group-hover:text-amber-800 transition">${safeName}</h3>
                                 <p class="text-xs text-stone-500 mt-0.5">${badgeText}</p>
                             </div>
                             <span class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${frame.isBuiltin ? 'bg-stone-100 text-stone-600' : 'bg-amber-100 text-amber-900'}">
@@ -822,19 +922,20 @@
                 gridEl.appendChild(card);
             });
 
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
-        // 3. MASUK KE STUDIO KAMERA INSTAN (0 DETIK, FRAME PRELOAD DI LATAR BELAKANG)
-        function selectFrameAndEnterStudio(frame) {
+        // 3. MASUK KE STUDIO KAMERA INSTAN
+        async function selectFrameAndEnterStudio(frame) {
             stopKioskTimer();
+            resetResultUI();
+            await ensureFontsLoaded();
+
             selectedFrameMeta = frame;
             currentLayout = frame.layout;
             capturedPhotos = [];
             customFrameImage = null;
             activeAdaptiveTheme = { ...DEFAULT_ADAPTIVE_THEME };
-            lastUploadedDriveUrl = "";
-            lastUploadedThumbUrl = "";
 
             document.getElementById('step-frame-gallery').classList.add('hidden');
             document.getElementById('step-booth-studio').classList.remove('hidden');
@@ -845,7 +946,6 @@
             document.getElementById('active-frame-subtitle').textContent = currentLayout === 'strip3' ? t('strip3Desc') : t('card2Desc');
             document.getElementById('preview-badge').textContent = currentLayout === 'strip3' ? '1200 × 3600 px (2K)' : '2400 × 3600 px (2K)';
 
-            // Tampilkan tombol Dual Print 4R khusus Strip 3 Foto
             const dualBtn = document.getElementById('btn-dl-dual-4r');
             if (currentLayout === 'strip3') {
                 dualBtn.classList.remove('hidden');
@@ -857,9 +957,9 @@
             updateShotIndicator();
             document.getElementById('thumbnails-container').classList.add('hidden');
             document.getElementById('result-actions').classList.add('hidden');
-            document.getElementById('qr-section').classList.add('hidden');
             document.getElementById('ai-wish-card').classList.add('hidden');
             document.getElementById('motion-preview-card').classList.add('hidden');
+            document.getElementById('btn-reset-session').classList.add('hidden');
 
             if (!video.srcObject) {
                 initCamera();
@@ -879,7 +979,7 @@
                     fetch(appConfig.gasUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ action: 'get_frame_base64', fileId: frame.id })
+                        body: backendPayload({ action: 'get_frame_base64', fileId: frame.id })
                     })
                     .then(res => res.json())
                     .then(data => {
@@ -903,28 +1003,63 @@
         function backToFrameGallery() {
             if (isCapturing) return;
             stopKioskTimer();
+            resetResultUI();
             document.getElementById('step-booth-studio').classList.add('hidden');
             document.getElementById('step-frame-gallery').classList.remove('hidden');
             document.getElementById('btn-back-gallery').classList.add('hidden');
             document.getElementById('btn-back-gallery').classList.remove('inline-flex');
         }
 
+        // KAMERA DENGAN CONSTRAINT FLEKSIBEL & PEMULIHAN OVERLAY ERROR (PERBAIKAN BUG #3 & #6)
         async function initCamera() {
+            const errOverlay = document.getElementById('camera-error');
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    video: {
-                        width: { ideal: 2560, min: 1280 },
-                        height: { ideal: 1440, min: 720 },
-                        facingMode: "user"
-                    },
-                    audio: false
-                });
+                if (video.srcObject) {
+                    video.srcObject.getTracks().forEach(track => track.stop());
+                }
+
+                const videoConstraints = {
+                    width: { ideal: 1920 },
+                    height: { ideal: 1080 }
+                };
+                if (appConfig.cameraId) {
+                    videoConstraints.deviceId = { exact: appConfig.cameraId };
+                } else {
+                    videoConstraints.facingMode = "user";
+                }
+
+                let stream;
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
+                } catch (firstErr) {
+                    // Fallback jika deviceId/facingMode tidak cocok
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                }
+
                 video.srcObject = stream;
+                errOverlay.classList.add('hidden');
                 applyLiveFilter();
+                populateCameraDevices();
             } catch (err) {
                 console.error("Camera error:", err);
-                document.getElementById('camera-error').classList.remove('hidden');
+                errOverlay.classList.remove('hidden');
             }
+        }
+
+        async function populateCameraDevices() {
+            try {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoInputs = devices.filter(d => d.kind === 'videoinput');
+                const selectEl = document.getElementById('input-camera-device');
+                selectEl.innerHTML = `<option value="">Default Camera</option>`;
+                videoInputs.forEach((cam, idx) => {
+                    const opt = document.createElement('option');
+                    opt.value = cam.deviceId;
+                    opt.textContent = cam.label || `Camera ${idx + 1}`;
+                    if (cam.deviceId === appConfig.cameraId) opt.selected = true;
+                    selectEl.appendChild(opt);
+                });
+            } catch (e) {}
         }
 
         function getRequiredShots() {
@@ -940,7 +1075,6 @@
             document.getElementById('shot-indicator').textContent = text;
         }
 
-        // FILTER REAL-TIME
         function getCanvasFilterString(filterType) {
             switch (filterType) {
                 case 'natural':
@@ -964,10 +1098,45 @@
             }
         }
 
-        // 4. ALUR SESI JEPRET BERUNTUN + POSE COACH + LIVE MOTION
+        // HELPER DRAW VIDEO WITH COVER-CROP (MENCEGAH VIDEO/GIF GEPENG - BUG #7)
+        function drawMirroredCoverVideo(targetCtx, targetW, targetH, filterStr) {
+            const vw = video.videoWidth || 1280;
+            const vh = video.videoHeight || 720;
+            const srcRatio = vw / vh;
+            const dstRatio = targetW / targetH;
+            let sx, sy, sw, sh;
+
+            if (srcRatio > dstRatio) {
+                sh = vh;
+                sw = vh * dstRatio;
+                sx = (vw - sw) / 2;
+                sy = 0;
+            } else {
+                sw = vw;
+                sh = vw / dstRatio;
+                sx = 0;
+                sy = (vh - sh) / 2;
+            }
+
+            targetCtx.save();
+            targetCtx.filter = filterStr;
+            targetCtx.translate(targetW, 0);
+            targetCtx.scale(-1, 1);
+            targetCtx.drawImage(video, sx, sy, sw, sh, 0, 0, targetW, targetH);
+            targetCtx.restore();
+        }
+
+        // 4. ALUR SESI JEPRET BERUNTUN + POSE COACH + NON-BLOCKING AI (BUG #11 & #12)
         async function startPhotoSession() {
             if (isCapturing) return;
+            if (!video.srcObject || video.readyState < 2 || video.videoWidth === 0) {
+                showToast(t('camNotReadyToast'));
+                initCamera();
+                return;
+            }
+
             stopKioskTimer();
+            resetResultUI();
             isCapturing = true;
             capturedPhotos = [];
             appConfig.aiCaption = "FOREVER & ALWAYS";
@@ -975,7 +1144,6 @@
             document.getElementById('btn-start-session').disabled = true;
             document.getElementById('btn-start-session').classList.add('opacity-50');
             document.getElementById('result-actions').classList.add('hidden');
-            document.getElementById('qr-section').classList.add('hidden');
             document.getElementById('ai-wish-card').classList.add('hidden');
             document.getElementById('motion-preview-card').classList.add('hidden');
 
@@ -1005,13 +1173,7 @@
 
             stopLiveMotionRecording();
 
-            if (selectedFrameMeta.isBuiltin && appConfig.gasUrl && capturedPhotos.length > 0) {
-                document.getElementById('ai-status-text').textContent = t('stylingFrameStatus');
-                await generateAdaptiveBuiltinFrame(capturedPhotos[capturedPhotos.length - 1]);
-            } else if (appConfig.gasUrl && capturedPhotos.length > 0) {
-                fetchAiCaptionFromGemini(capturedPhotos[0]);
-            }
-
+            // Tampilkan hasil langsung agar tamu tidak menunggu layar kosong (Non-blocking AI)
             isCapturing = false;
             document.getElementById('btn-start-session').disabled = false;
             document.getElementById('btn-start-session').classList.remove('opacity-50');
@@ -1022,6 +1184,13 @@
 
             if (appConfig.kioskMode) {
                 startKioskTimer();
+            }
+
+            // Jalankan styling AI di latar belakang tanpa memblokir tombol tamu
+            if (selectedFrameMeta.isBuiltin && appConfig.gasUrl && capturedPhotos.length > 0) {
+                generateAdaptiveBuiltinFrame(capturedPhotos[capturedPhotos.length - 1]);
+            } else if (appConfig.gasUrl && capturedPhotos.length > 0) {
+                fetchAiCaptionFromGemini(capturedPhotos[0]);
             }
         }
 
@@ -1041,7 +1210,7 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     signal: controller.signal,
-                    body: JSON.stringify({
+                    body: backendPayload({
                         action: 'ai_adaptive_frame',
                         image: compressedBase64,
                         lang: currentLang
@@ -1050,7 +1219,7 @@
                 clearTimeout(timeoutId);
 
                 const data = await res.json();
-                if (data.theme) {
+                if (data.theme && capturedPhotos.length > 0) {
                     activeAdaptiveTheme = { ...DEFAULT_ADAPTIVE_THEME, ...data.theme };
                     if (data.theme.caption) {
                         appConfig.aiCaption = data.theme.caption.toUpperCase();
@@ -1066,12 +1235,11 @@
                 }
             } catch (err) {
                 clearTimeout(timeoutId);
-                console.warn("Adaptive frame timeout/fallback (10s limit):", err);
-                renderCompositeCanvas();
+                console.warn("Adaptive frame fallback:", err);
             }
         }
 
-        // ENGINE PEREKAM LIVE MOTION (HD VIDEO & ANIMATED GIF)
+        // ENGINE PEREKAM LIVE MOTION (COVER-CROP + EKSTENSI & KECEPATAN AKURAT - BUG #7, #8, #13, #14)
         function startLiveMotionRecording() {
             motionRecordedChunks = [];
             motionGifFrames = [];
@@ -1088,12 +1256,7 @@
 
             function drawRecordingLoop() {
                 if (!isCapturing) return;
-                rCtx.save();
-                rCtx.filter = filterStr;
-                rCtx.translate(recordingCanvas.width, 0);
-                rCtx.scale(-1, 1);
-                rCtx.drawImage(video, 0, 0, recordingCanvas.width, recordingCanvas.height);
-                rCtx.restore();
+                drawMirroredCoverVideo(rCtx, recordingCanvas.width, recordingCanvas.height, filterStr);
                 recordingAnimId = requestAnimationFrame(drawRecordingLoop);
             }
             drawRecordingLoop();
@@ -1103,6 +1266,7 @@
                 const mimeType = MediaRecorder.isTypeSupported('video/mp4')
                     ? 'video/mp4'
                     : (MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm');
+                motionVideoExt = mimeType.includes('mp4') ? 'mp4' : 'webm';
                 motionMediaRecorder = new MediaRecorder(canvasStream, { mimeType, videoBitsPerSecond: 3500000 });
                 motionMediaRecorder.ondataavailable = (e) => {
                     if (e.data && e.data.size > 0) motionRecordedChunks.push(e.data);
@@ -1110,8 +1274,7 @@
                 motionMediaRecorder.onstop = () => {
                     const blob = new Blob(motionRecordedChunks, { type: mimeType });
                     motionVideoBlobUrl = URL.createObjectURL(blob);
-                    const vidPlayer = document.getElementById('motion-video-player');
-                    vidPlayer.src = motionVideoBlobUrl;
+                    document.getElementById('motion-video-player').src = motionVideoBlobUrl;
                 };
                 motionMediaRecorder.start(200);
             } catch (e) {
@@ -1125,14 +1288,9 @@
 
             motionFrameInterval = setInterval(() => {
                 if (!isCapturing) return;
-                gCtx.save();
-                gCtx.filter = filterStr;
-                gCtx.translate(gifSnapCanvas.width, 0);
-                gCtx.scale(-1, 1);
-                gCtx.drawImage(video, 0, 0, gifSnapCanvas.width, gifSnapCanvas.height);
-                gCtx.restore();
+                drawMirroredCoverVideo(gCtx, gifSnapCanvas.width, gifSnapCanvas.height, filterStr);
                 motionGifFrames.push(gifSnapCanvas.toDataURL('image/jpeg', 0.8));
-            }, 220);
+            }, 200);
         }
 
         function stopLiveMotionRecording() {
@@ -1162,7 +1320,7 @@
                     images: motionGifFrames,
                     gifWidth: 480,
                     gifHeight: 360,
-                    interval: 0.16,
+                    interval: 0.2,
                     numFrames: motionGifFrames.length,
                     frameDuration: 1
                 }, function (obj) {
@@ -1176,15 +1334,21 @@
                             btnGif.classList.remove('opacity-50');
                         }
                         badge.textContent = currentLang === 'en' ? 'Ready (Video & GIF)' : 'Siap (Video & GIF)';
+                    } else {
+                        gifLoading.textContent = currentLang === 'en' ? 'Video Ready' : 'Video Siap';
+                        badge.textContent = 'HD Video Ready';
                     }
                 });
+            } else {
+                gifLoading.textContent = currentLang === 'en' ? 'Video Ready' : 'Video Siap';
+                badge.textContent = 'HD Video Ready';
             }
         }
 
         function downloadMotionVideo() {
             if (!motionVideoBlobUrl) return;
             const link = document.createElement('a');
-            link.download = `LiveMotion_${appConfig.coupleName.replace(/\s+/g, '_')}_${Date.now()}.webm`;
+            link.download = `LiveMotion_${appConfig.coupleName.replace(/\s+/g, '_')}_${Date.now()}.${motionVideoExt}`;
             link.href = motionVideoBlobUrl;
             link.click();
         }
@@ -1197,7 +1361,7 @@
             link.click();
         }
 
-        // RETAKE SATU SLOT TERTENTU
+        // RETAKE SATU SLOT TERTENTU + RESET QR LAMA (PERBAIKAN BUG #10)
         async function retakeSingleShot(index) {
             if (isCapturing) return;
             stopKioskTimer();
@@ -1205,15 +1369,17 @@
             await runCountdown(3);
             triggerFlash();
             capturedPhotos[index] = captureFrameFromVideo();
+            resetResultUI();
             renderCompositeCanvas();
             renderRetakeThumbnails();
             isCapturing = false;
+            if (appConfig.kioskMode) startKioskTimer();
         }
 
         function captureFrameFromVideo() {
             const tempCanvas = document.createElement('canvas');
-            tempCanvas.width = video.videoWidth || 1920;
-            tempCanvas.height = video.videoHeight || 1080;
+            tempCanvas.width = video.videoWidth || 1280;
+            tempCanvas.height = video.videoHeight || 720;
             const tCtx = tempCanvas.getContext('2d');
             tCtx.imageSmoothingEnabled = true;
             tCtx.imageSmoothingQuality = 'high';
@@ -1248,27 +1414,25 @@
                 wrapper.appendChild(overlay);
                 grid.appendChild(wrapper);
             });
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         function resetSession() {
             stopKioskTimer();
+            resetResultUI();
             capturedPhotos = [];
             appConfig.aiCaption = "FOREVER & ALWAYS";
             activeAdaptiveTheme = { ...DEFAULT_ADAPTIVE_THEME };
-            lastUploadedDriveUrl = "";
-            lastUploadedThumbUrl = "";
             updateShotIndicator();
             document.getElementById('thumbnails-container').classList.add('hidden');
             document.getElementById('result-actions').classList.add('hidden');
-            document.getElementById('qr-section').classList.add('hidden');
             document.getElementById('ai-wish-card').classList.add('hidden');
             document.getElementById('motion-preview-card').classList.add('hidden');
             document.getElementById('btn-reset-session').classList.add('hidden');
             renderCompositeCanvas();
         }
 
-        // 6. ENGINE PENGGABUNGAN FOTO & TEMPLATE WEDDING 2K ULTRA-HD (ANTI-OVERLAP)
+        // 6. ENGINE PENGGABUNGAN FOTO & TEMPLATE WEDDING 2K ULTRA-HD
         function renderCompositeCanvas() {
             const filterType = document.getElementById('filter-select').value;
             const filterStr = getCanvasFilterString(filterType);
@@ -1279,14 +1443,12 @@
             ctx.imageSmoothingQuality = 'high';
 
             if (currentLayout === 'strip3') {
-                // Resolusi 2K Crisp Print (1200 x 3600 px)
                 finalCanvas.width = 1200;
                 finalCanvas.height = 3600;
 
                 ctx.fillStyle = theme.bgColor;
                 ctx.fillRect(0, 0, 1200, 3600);
 
-                // Hanya gambar dekorasi & teks bawaan jika TIDAK menggunakan overlay PNG kustom dari Drive (mencegah overlap teks/garis)
                 if (!hasCustomOverlay) {
                     drawGoldDoubleBorder(ctx, 44, 44, 1112, 3512);
                     drawAdaptiveCornerOrnaments(ctx, 1200, 3600, 1.55);
@@ -1312,7 +1474,6 @@
                 }
 
             } else {
-                // Resolusi 2K+ Crisp 4R Postcard (2400 x 3600 px)
                 finalCanvas.width = 2400;
                 finalCanvas.height = 3600;
 
@@ -1398,7 +1559,6 @@
 
         function drawWeddingFooter(context, centerX, startY, isLarge) {
             const scale = isLarge ? 2.95 : 1.9;
-            // Batas lebar aman agar teks tidak pernah menyentuh ornamen sudut kiri/kanan
             const safeMaxWidth = isLarge ? 1680 : 840;
             const theme = activeAdaptiveTheme;
             context.save();
@@ -1503,14 +1663,14 @@
                 const res = await fetch(appConfig.gasUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
+                    body: backendPayload({
                         action: 'ai_caption',
                         image: compressedBase64,
-                        theme: currentLang === 'en' ? 'romantic and joyful in English' : 'hangat dan ceria dalam Bahasa Indonesia'
+                        lang: currentLang
                     })
                 });
                 const data = await res.json();
-                if (data.caption) {
+                if (data.caption && capturedPhotos.length > 0) {
                     appConfig.aiCaption = data.caption.toUpperCase();
                     renderCompositeCanvas();
 
@@ -1526,8 +1686,9 @@
 
         // 8. SIMPAN KE GOOGLE DRIVE & BUAT QR CODE
         async function processAndUploadToCloud() {
+            resetKioskIdle();
             if (!appConfig.gasUrl) {
-                toggleSettingsModal();
+                requestOpenSettings();
                 return;
             }
 
@@ -1535,16 +1696,16 @@
             const originalHTML = btn.innerHTML;
             btn.disabled = true;
             btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>${t('savingDrive')}</span>`;
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
 
             try {
-                const finalDataUrl = finalCanvas.toDataURL('image/jpeg', 0.95);
+                const finalDataUrl = finalCanvas.toDataURL('image/jpeg', 0.94);
                 const fileName = `Wedding_2K_${appConfig.coupleName.replace(/[^a-zA-Z0-9]/g, '')}_${Date.now()}.jpg`;
 
                 const response = await fetch(appConfig.gasUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
+                    body: backendPayload({
                         action: 'upload',
                         image: finalDataUrl,
                         fileName: fileName
@@ -1554,6 +1715,7 @@
                 const result = await response.json();
 
                 if (result.status === 'success') {
+                    lastUploadedFileId = result.fileId || "";
                     lastUploadedDriveUrl = result.viewUrl;
                     lastUploadedThumbUrl = result.thumbUrl || "";
                     const qrSection = document.getElementById('qr-section');
@@ -1573,7 +1735,7 @@
                     directLink.href = result.viewUrl;
                     qrSection.classList.remove('hidden');
                     btn.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-700"></i> <span>${t('savedDrive')}</span>`;
-                    lucide.createIcons();
+                    if (window.lucide) lucide.createIcons();
                 } else {
                     throw new Error(result.message || "Upload failed");
                 }
@@ -1581,22 +1743,23 @@
                 showToast("Upload failed: " + err.message);
                 btn.disabled = false;
                 btn.innerHTML = originalHTML;
-                lucide.createIcons();
+                if (window.lucide) lucide.createIcons();
             }
         }
 
         // 9. KIRIM HASIL FOTO 2K KE EMAIL TAMU
         async function sendPhotoToEmail() {
+            resetKioskIdle();
             const emailInput = document.getElementById('input-guest-email');
             const email = emailInput.value.trim();
 
-            if (!email || !email.includes('@')) {
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
                 showToast(t('invalidEmailToast'));
                 emailInput.focus();
                 return;
             }
             if (!appConfig.gasUrl) {
-                toggleSettingsModal();
+                requestOpenSettings();
                 return;
             }
 
@@ -1604,23 +1767,26 @@
             const originalHTML = btn.innerHTML;
             btn.disabled = true;
             btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> <span>${t('sendingEmail')}</span>`;
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
 
             try {
-                const finalDataUrl = finalCanvas.toDataURL('image/jpeg', 0.92);
                 const fileName = `Wedding_2K_${appConfig.coupleName.replace(/[^a-zA-Z0-9]/g, '')}_${Date.now()}.jpg`;
+                const payloadObj = {
+                    action: 'send_email',
+                    email: email,
+                    fileName: fileName,
+                    fileId: lastUploadedFileId
+                };
+
+                // Kirim gambar hanya jika belum terunggah di Drive
+                if (!lastUploadedFileId) {
+                    payloadObj.image = finalCanvas.toDataURL('image/jpeg', 0.92);
+                }
 
                 const response = await fetch(appConfig.gasUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'send_email',
-                        email: email,
-                        image: finalDataUrl,
-                        fileName: fileName,
-                        coupleName: appConfig.coupleName,
-                        viewUrl: lastUploadedDriveUrl
-                    })
+                    body: backendPayload(payloadObj)
                 });
 
                 const result = await response.json();
@@ -1635,26 +1801,26 @@
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = originalHTML;
-                lucide.createIcons();
+                if (window.lucide) lucide.createIcons();
             }
         }
 
         // 10. DIGITAL WEDDING GUESTBOOK & AI WISH HELPER
         async function generateAiGuestWish() {
-            pauseKioskTimer();
+            resetKioskIdle();
             const btn = document.getElementById('btn-ai-wish');
             const nameInput = document.getElementById('input-guest-name');
             const wishInput = document.getElementById('input-guest-wish');
             const origHtml = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i> <span>Writing...</span>`;
-            lucide.createIcons();
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i> <span>${t('writingWish')}</span>`;
+            if (window.lucide) lucide.createIcons();
 
             try {
                 const res = await fetch(appConfig.gasUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
+                    body: backendPayload({
                         action: 'ai_generate_wish',
                         guestName: nameInput.value.trim() || 'A Loving Friend',
                         lang: currentLang
@@ -1671,12 +1837,12 @@
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = origHtml;
-                lucide.createIcons();
+                if (window.lucide) lucide.createIcons();
             }
         }
 
         async function submitGuestbookWish() {
-            pauseKioskTimer();
+            resetKioskIdle();
             const nameInput = document.getElementById('input-guest-name');
             const wishInput = document.getElementById('input-guest-wish');
             const guestName = nameInput.value.trim() || 'Wedding Guest';
@@ -1690,11 +1856,10 @@
             const btn = document.getElementById('btn-save-guestbook');
             const origHtml = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> <span>Saving...</span>`;
-            lucide.createIcons();
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> <span>${t('savingWish')}</span>`;
+            if (window.lucide) lucide.createIcons();
 
             try {
-                // Jika foto belum diunggah ke Drive, unggah dulu agar link fotonya ikut tersimpan di Buku Tamu
                 if (!lastUploadedDriveUrl && capturedPhotos.length > 0) {
                     await processAndUploadToCloud();
                 }
@@ -1702,7 +1867,7 @@
                 const res = await fetch(appConfig.gasUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
+                    body: backendPayload({
                         action: 'save_guestbook',
                         guestName: guestName,
                         wish: wish,
@@ -1722,63 +1887,78 @@
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = origHtml;
-                lucide.createIcons();
+                if (window.lucide) lucide.createIcons();
             }
         }
 
-        // 11. LIVE WEDDING WALL (GALERI REAL-TIME UNTUK TV VENUE)
+        // 11. LIVE WEDDING WALL (GALERI REAL-TIME AUTO-REFRESH + ESCAPE XSS)
         function openWeddingWall() {
             stopKioskTimer();
             document.getElementById('wall-couple-name').textContent = appConfig.coupleName;
             document.getElementById('wedding-wall-modal').classList.remove('hidden');
             fetchWeddingWallItems();
+
+            if (wallAutoRefreshTimer) clearInterval(wallAutoRefreshTimer);
+            wallAutoRefreshTimer = setInterval(() => {
+                fetchWeddingWallItems(true);
+            }, 25000);
         }
 
         function closeWeddingWall() {
             document.getElementById('wedding-wall-modal').classList.add('hidden');
+            if (wallAutoRefreshTimer) {
+                clearInterval(wallAutoRefreshTimer);
+                wallAutoRefreshTimer = null;
+            }
         }
 
-        async function fetchWeddingWallItems() {
+        async function fetchWeddingWallItems(silent = false) {
             const loading = document.getElementById('wall-loading');
             const grid = document.getElementById('wall-grid');
-            loading.classList.remove('hidden');
-            grid.innerHTML = '';
+            if (!silent) {
+                loading.classList.remove('hidden');
+                grid.innerHTML = '';
+            }
 
             try {
                 const res = await fetch(appConfig.gasUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'get_gallery' })
+                    body: backendPayload({ action: 'get_gallery' })
                 });
                 const data = await res.json();
                 loading.classList.add('hidden');
 
                 if (data.status === 'success' && Array.isArray(data.items) && data.items.length > 0) {
+                    grid.innerHTML = '';
                     data.items.forEach(item => {
                         const card = document.createElement('div');
                         card.className = "bg-stone-900 border border-stone-800 rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg";
                         card.innerHTML = `
                             <div class="bg-stone-950 p-3 flex items-center justify-center h-72">
-                                <img src="${item.thumbUrl}" alt="${item.guestName}" class="max-h-full w-auto object-contain rounded-lg" loading="lazy">
+                                <img src="${escapeHtml(item.thumbUrl)}" alt="${escapeHtml(item.guestName)}" class="max-h-full w-auto object-contain rounded-lg" loading="lazy">
                             </div>
                             <div class="p-4 border-t border-stone-800">
-                                <p class="text-xs font-bold text-amber-300">${item.guestName}</p>
-                                <p class="text-xs text-stone-300 italic mt-1 line-clamp-3">"${item.wish}"</p>
+                                <p class="text-xs font-bold text-amber-300">${escapeHtml(item.guestName)}</p>
+                                <p class="text-xs text-stone-300 italic mt-1 line-clamp-3">"${escapeHtml(item.wish)}"</p>
                             </div>
                         `;
                         grid.appendChild(card);
                     });
-                } else {
+                } else if (!silent) {
                     grid.innerHTML = `<div class="col-span-full text-center py-12 text-stone-400 text-sm">No photos uploaded yet. Be the first to take a photo!</div>`;
                 }
             } catch (e) {
                 loading.classList.add('hidden');
-                grid.innerHTML = `<div class="col-span-full text-center py-12 text-rose-400 text-sm">Unable to load gallery feed.</div>`;
+                if (!silent) {
+                    grid.innerHTML = `<div class="col-span-full text-center py-12 text-rose-400 text-sm">Unable to load gallery feed.</div>`;
+                }
             }
         }
 
         // 12. UNDUH STRIP & DUAL PRINT 4R (2x6 DOUBLE CUT)
         function downloadStrip() {
+            resetKioskIdle();
             const link = document.createElement('a');
             link.download = `Photobooth_${appConfig.coupleName.replace(/\s+/g, '_')}_${Date.now()}.png`;
             link.href = finalCanvas.toDataURL('image/png');
@@ -1786,7 +1966,7 @@
         }
 
         function downloadDualPrint4R() {
-            // Menggandakan Strip 3 Foto (1200x3600) menjadi selembar 4R (2400x3600) siap potong tengah
+            resetKioskIdle();
             const dualCanvas = document.createElement('canvas');
             dualCanvas.width = 2400;
             dualCanvas.height = 3600;
@@ -1797,7 +1977,6 @@
             dCtx.drawImage(finalCanvas, 0, 0, 1200, 3600);
             dCtx.drawImage(finalCanvas, 1200, 0, 1200, 3600);
 
-            // Garis potong halus di tengah
             dCtx.save();
             dCtx.strokeStyle = "#cccccc";
             dCtx.setLineDash([12, 12]);
@@ -1814,10 +1993,10 @@
             link.click();
         }
 
-        // 13. KIOSK AUTO-RESET TIMER
+        // 13. SMART KIOSK IDLE TIMER (RESET SAAT ADA AKTIVITAS, TIDAK PERNAH MACET - BUG #4)
         function startKioskTimer() {
             stopKioskTimer();
-            kioskSecondsLeft = 45;
+            kioskSecondsLeft = 75;
             const badge = document.getElementById('kiosk-timer-badge');
             const text = document.getElementById('kiosk-timer-text');
             badge.classList.remove('hidden');
@@ -1834,11 +2013,10 @@
             }, 1000);
         }
 
-        function pauseKioskTimer() {
-            if (kioskInterval) {
-                clearInterval(kioskInterval);
-                kioskInterval = null;
-                document.getElementById('kiosk-timer-badge').classList.add('hidden');
+        function resetKioskIdle() {
+            if (appConfig.kioskMode && kioskInterval) {
+                kioskSecondsLeft = 75;
+                document.getElementById('kiosk-timer-text').textContent = `${kioskSecondsLeft}s`;
             }
         }
 
@@ -1851,7 +2029,7 @@
             document.getElementById('kiosk-timer-badge').classList.remove('inline-flex');
         }
 
-        // HELPER UI & SETTINGS
+        // HELPER UI & ADMIN PIN SETTINGS
         function runCountdown(seconds) {
             return new Promise((resolve) => {
                 const overlay = document.getElementById('countdown-overlay');
@@ -1884,6 +2062,27 @@
             return new Promise(resolve => setTimeout(resolve, ms));
         }
 
+        function requestOpenSettings() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('admin') === '1') {
+                toggleSettingsModal();
+                return;
+            }
+            document.getElementById('input-admin-pin').value = '';
+            document.getElementById('pin-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('input-admin-pin').focus(), 50);
+        }
+
+        function verifyAdminPin() {
+            const entered = document.getElementById('input-admin-pin').value.trim();
+            if (entered === appConfig.adminPin) {
+                document.getElementById('pin-modal').classList.add('hidden');
+                toggleSettingsModal();
+            } else {
+                showToast(t('wrongPinToast'));
+            }
+        }
+
         function toggleSettingsModal() {
             document.getElementById('settings-modal').classList.toggle('hidden');
         }
@@ -1892,24 +2091,36 @@
             document.getElementById('input-gas-url').value = appConfig.gasUrl;
             document.getElementById('input-couple-name').value = appConfig.coupleName;
             document.getElementById('input-event-date').value = appConfig.eventDate;
+            document.getElementById('input-api-token').value = appConfig.apiToken;
+            document.getElementById('input-new-pin').value = appConfig.adminPin;
             document.getElementById('input-kiosk-mode').checked = appConfig.kioskMode;
             document.getElementById('header-event-subtitle').textContent = `The Wedding of ${appConfig.coupleName} • ${appConfig.eventDate}`;
         }
 
         function saveSettings() {
+            const oldCam = appConfig.cameraId;
             appConfig.gasUrl = document.getElementById('input-gas-url').value.trim();
             appConfig.coupleName = document.getElementById('input-couple-name').value.trim() || 'Kevin & Lala';
             appConfig.eventDate = document.getElementById('input-event-date').value.trim() || '19 DECEMBER 2026';
+            appConfig.apiToken = document.getElementById('input-api-token').value.trim();
+            appConfig.adminPin = document.getElementById('input-new-pin').value.trim() || '1912';
+            appConfig.cameraId = document.getElementById('input-camera-device').value;
             appConfig.kioskMode = document.getElementById('input-kiosk-mode').checked;
 
             localStorage.setItem('pb_gas_url', appConfig.gasUrl);
             localStorage.setItem('pb_couple_name', appConfig.coupleName);
             localStorage.setItem('pb_event_date', appConfig.eventDate);
+            localStorage.setItem('pb_api_token', appConfig.apiToken);
+            localStorage.setItem('pb_admin_pin', appConfig.adminPin);
+            localStorage.setItem('pb_camera_id', appConfig.cameraId);
             localStorage.setItem('pb_kiosk_mode', appConfig.kioskMode);
 
             document.getElementById('header-event-subtitle').textContent = `The Wedding of ${appConfig.coupleName} • ${appConfig.eventDate}`;
 
             toggleSettingsModal();
+            if (oldCam !== appConfig.cameraId && video.srcObject) {
+                initCamera();
+            }
             renderCompositeCanvas();
             loadFramesFromDrive(true);
             showToast(t('settingsSavedToast'));
