@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lumina Studio • Kevin & Lala Keepsake Booth</title>
+    <title>Lumina Studio • Layanan Sewa & Kiosk Photobox Interaktif</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Great Vibes & Cormorant Garamond untuk tipografi wedding -->
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- QRCode.js untuk generate QR Scan Tamu -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- QRCode.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <!-- Gifshot untuk merangkai Live Motion menjadi Animated GIF di browser -->
+    <!-- Gifshot -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gifshot/0.4.5/gifshot.min.js"></script>
-    <!-- Lucide Icons (Pinned Version) -->
+    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <style>
         body {
@@ -29,11 +29,9 @@
         .font-script-wedding {
             font-family: 'Great Vibes', cursive;
         }
-        /* Efek cermin pada video preview kamera depan */
         #webcam.mirror-mode {
             transform: scaleX(-1);
         }
-        /* Animasi flash layar saat jepret */
         @keyframes flashAnim {
             0% { opacity: 0.95; }
             100% { opacity: 0; }
@@ -41,17 +39,19 @@
         .flash-effect {
             animation: flashAnim 0.45s ease-out forwards;
         }
-        ::-webkit-scrollbar {
-            width: 6px;
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            70% { transform: scale(1.12); opacity: 0; }
+            100% { transform: scale(1.12); opacity: 0; }
         }
-        ::-webkit-scrollbar-track {
-            background: #f3ede4;
+        .pulse-ring::before {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 9999px;
+            border: 2px solid #92400e;
+            animation: pulseRing 2s infinite;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #cbb89d;
-            border-radius: 999px;
-        }
-        /* Animasi Carousel Halus untuk Live Wedding Wall */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -63,8 +63,8 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-amber-200 selection:text-amber-900">
 
-    <!-- PRELOADER FONT TERSEMBUNYI AGAR FONT CANVAS TERMUAT SEMPURNA -->
-    <div aria-hidden="true" class="fixed -top-96 left-0 opacity-0 pointer-events-none select-none">
+    <!-- PRELOADER FONT TERSEMBUNYI -->
+    <div aria-hidden="true" class="fixed -top-96 left-0 opacity-0 pointer-events-none">
         <span class="font-script-wedding text-4xl">Kevin & Lala</span>
         <span class="font-serif-wedding italic font-semibold text-xl">Forever & Always</span>
     </div>
@@ -73,325 +73,551 @@
     <div id="flash-overlay" class="fixed inset-0 bg-white pointer-events-none opacity-0 z-50"></div>
 
     <!-- TOAST NOTIFICATION -->
-    <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
-        <div class="bg-stone-900 text-white px-4 py-3 rounded-xl shadow-xl border border-stone-700 flex items-center gap-2.5 text-xs font-medium">
+    <div id="toast-banner" class="fixed bottom-6 right-6 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+        <div class="bg-stone-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-stone-700 flex items-center gap-3 text-sm font-medium">
             <i data-lucide="sparkles" class="w-4 h-4 text-amber-400 shrink-0"></i>
             <span id="toast-message">Notification</span>
         </div>
     </div>
 
-    <!-- HEADER / NAVBAR -->
-    <header class="w-full bg-white/80 backdrop-blur-md border-b border-amber-900/10 px-6 py-3.5 sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-3 cursor-pointer" onclick="backToFrameGallery()">
-                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-200 via-amber-100 to-rose-100 border border-amber-300 flex items-center justify-center shadow-sm">
-                    <i data-lucide="aperture" class="w-5 h-5 text-amber-800"></i>
+    <!-- HEADER COMPACT KIOSK & NAVIGATION -->
+    <header class="w-full bg-white/95 backdrop-blur-md border-b border-amber-900/10 px-5 py-3 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <!-- Brand & Home -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="goToWelcomeScreen()">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-800 to-amber-600 text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="camera" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <h1 class="font-serif-wedding text-xl font-bold tracking-wide text-stone-800 leading-tight">
-                        Lumina Studio <span class="text-amber-700 font-normal">• Keepsake Booth</span>
+                    <h1 class="font-serif-wedding text-xl font-bold text-stone-900 leading-none">
+                        Lumina <span class="text-amber-800">Photobox</span>
                     </h1>
-                    <p id="header-event-subtitle" class="text-xs text-stone-500">The Wedding of Kevin & Lala • December 19, 2026</p>
+                    <p id="header-event-subtitle" class="text-[11px] text-stone-500 mt-0.5">Kevin & Lala • 19 Dec 2026</p>
                 </div>
             </div>
 
+            <!-- Step Progress Indicator -->
+            <div id="kiosk-stepper" class="hidden md:flex items-center gap-2 bg-stone-100 px-3 py-1.5 rounded-full text-xs font-semibold">
+                <span id="step-pill-1" class="px-3 py-1 rounded-full bg-amber-900 text-white transition">1. Paket & Frame</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-stone-400"></i>
+                <span id="step-pill-pay" class="px-3 py-1 rounded-full text-stone-500 transition">2. Pembayaran QRIS</span>
+                <i id="step-arrow-pay" class="lucide w-3.5 h-3.5 text-stone-400" data-lucide="chevron-right"></i>
+                <span id="step-pill-2" class="px-3 py-1 rounded-full text-stone-500 transition">3. Sesi Foto</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-stone-400"></i>
+                <span id="step-pill-3" class="px-3 py-1 rounded-full text-stone-500 transition">4. Hasil & Unduh</span>
+            </div>
+
+            <!-- Right Controls -->
             <div class="flex items-center gap-2">
-                <!-- Kiosk Auto-Reset Countdown Pill -->
-                <span id="kiosk-timer-badge" class="hidden items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-                    <i data-lucide="timer" class="w-3 h-3"></i>
+                <span id="kiosk-timer-badge" class="hidden items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">
+                    <i data-lucide="timer" class="w-3.5 h-3.5"></i>
                     <span id="kiosk-timer-text">75s</span>
                 </span>
 
-                <button id="btn-back-gallery" onclick="backToFrameGallery()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition">
-                    <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
-                    <span data-i18n="changeFrameBtn">Change Frame</span>
+                <button id="btn-back-gallery" onclick="backToFrameGallery()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-950 transition">
+                    <i data-lucide="grid" class="w-3.5 h-3.5"></i>
+                    <span data-i18n="changeFrameBtn">Pilih Paket</span>
                 </button>
 
-                <!-- Tombol Live Wedding Wall (TV / Gallery Feed) -->
-                <button onclick="openWeddingWall()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-stone-900 hover:bg-black text-white transition shadow-xs">
+                <button onclick="openLegalModal('tnc')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-amber-800"></i>
+                    <span>S&K</span>
+                </button>
+
+                <button onclick="openLegalModal('contact')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition">
+                    <i data-lucide="phone" class="w-3.5 h-3.5 text-amber-800"></i>
+                    <span>Kontak</span>
+                </button>
+
+                <button onclick="openWeddingWall()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-stone-900 hover:bg-black text-white transition">
                     <i data-lucide="tv" class="w-3.5 h-3.5 text-amber-300"></i>
-                    <span data-i18n="weddingWallBtn">Wedding Wall</span>
+                    <span class="hidden md:inline" data-i18n="weddingWallBtn">Galeri</span>
                 </button>
 
-                <span id="connection-badge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>Online</span>
-                </span>
-
-                <!-- Language Switcher EN / ID -->
-                <button onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold tracking-wider transition border border-stone-200" title="Switch Language (EN / ID)">
-                    <span id="lang-label">EN</span>
+                <button onclick="toggleLanguage()" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-extrabold transition">
+                    <span id="lang-label">ID</span>
                 </button>
 
-                <button onclick="requestOpenSettings()" class="p-2 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 transition" title="Admin Settings">
+                <button onclick="requestOpenSettings()" class="p-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 transition" title="Pengaturan Admin">
                     <i data-lucide="settings" class="w-4 h-4"></i>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- LANGKAH 1: GALERI PILIHAN FRAME DARI GOOGLE DRIVE -->
-    <section id="step-frame-gallery" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
-        <div class="text-center max-w-2xl mx-auto mb-8">
-            <span class="inline-block px-3 py-1 rounded-full bg-amber-100/80 text-amber-900 text-xs font-semibold tracking-wider uppercase mb-2" data-i18n="step1Badge">Step 1 • Select Frame</span>
-            <h2 class="font-serif-wedding text-3xl sm:text-4xl font-bold text-stone-900" data-i18n="galleryTitle">Choose Your Wedding Frame</h2>
-            <p class="text-sm text-stone-500 mt-1.5" data-i18n="gallerySubtitle">Select your favorite frame design before entering the photo session.</p>
-        </div>
-
-        <!-- Filter Tab Layout & Tombol Refresh Drive -->
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-6 bg-white p-3 rounded-2xl border border-amber-900/10 shadow-sm">
-            <div class="flex flex-wrap items-center gap-2">
-                <button onclick="filterGalleryFrames('all')" id="tab-all" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-900 text-white transition" data-i18n="tabAll">All Frames</button>
-                <button onclick="filterGalleryFrames('strip3')" id="tab-strip3" class="px-4 py-2 rounded-xl text-xs font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition" data-i18n="tabStrip3">3-Photo Strip (Vertical)</button>
-                <button onclick="filterGalleryFrames('card2')" id="tab-card2" class="px-4 py-2 rounded-xl text-xs font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition" data-i18n="tabCard2">4R Card • 2 Photos (Landscape)</button>
+    <!-- SCREEN 0: LANDING & DESKRIPSI LAYANAN JASA (KRITERIA MIDTRANS) -->
+    <section id="step-welcome" class="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-8 max-w-5xl mx-auto">
+        <div class="text-center max-w-3xl mx-auto">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100/90 text-amber-950 text-xs font-bold uppercase tracking-widest mb-4 border border-amber-300/60">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                <span id="welcome-price-badge">LAYANAN DIGITAL PHOTOBOX • MULAI IDR 25.000 / SESI</span>
             </div>
-            <button onclick="loadFramesFromDrive(true)" id="btn-refresh-frames" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                <span data-i18n="syncDriveBtn">Refresh Frames</span>
-            </button>
+
+            <h2 class="font-serif-wedding text-4xl sm:text-6xl font-bold text-stone-900 leading-tight">
+                Lumina <span class="italic text-amber-800">Interactive Photobox</span>
+            </h2>
+            <p id="welcome-couple-text" class="text-sm sm:text-base text-stone-600 mt-3 leading-relaxed">
+                Layanan mandiri (self-service) studio foto digital untuk acara pernikahan & event. Pilih paket frame eksklusif, lakukan pembayaran QRIS instan dalam mata uang Rupiah (IDR), dan dapatkan file Foto Resolusi 2K, Animated GIF, serta Video HD langsung ke perangkat Anda.
+            </p>
+
+            <!-- Big Touch Start Button -->
+            <div class="mt-7 mb-10 relative inline-block">
+                <button onclick="enterFrameSelection()" class="pulse-ring relative px-10 py-4 rounded-full bg-gradient-to-r from-amber-800 via-amber-900 to-stone-950 hover:scale-105 active:scale-95 text-white font-extrabold text-base sm:text-lg tracking-wide shadow-2xl transition duration-200 flex items-center gap-3 mx-auto">
+                    <span data-i18n="tapToStartBtn">PILIH PAKET & MULAI SESI</span>
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </div>
         </div>
 
-        <!-- Status Loading Frame Drive -->
+        <!-- Katalog Paket & Harga Jelas dalam IDR (Kriteria 1 & 4 Midtrans) -->
+        <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-5 text-left">
+            <div class="bg-white rounded-3xl p-6 border border-amber-900/15 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-950 text-[11px] font-extrabold uppercase">Paket 01 • Strip 3 Pose</span>
+                        <span id="card-price-strip" class="text-lg font-extrabold text-amber-900">IDR 25.000</span>
+                    </div>
+                    <h3 class="font-serif-wedding text-2xl font-bold text-stone-900">Smart Adaptive Photo Strip (1200 × 3600 px)</h3>
+                    <p class="text-xs text-stone-600 mt-1.5 leading-relaxed">
+                        Sesi pemotretan 3 pose beruntun dengan penghitung waktu mundur otomatis, filter warna studio, dan bingkai tema acara yang menyesuaikan warna busana secara otomatis.
+                    </p>
+                    <ul class="mt-3 space-y-1.5 text-xs text-stone-700">
+                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> 1 File Digital Photo Strip 2K Ultra-HD (PNG/JPG)</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> 1 File Animated GIF & 1 Video Live Motion HD</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> Unduh instan via QR Code & pengiriman Email otomatis</li>
+                    </ul>
+                </div>
+                <button onclick="enterFrameSelection('strip3')" class="mt-5 w-full py-3 rounded-xl bg-stone-900 hover:bg-amber-800 text-white text-xs font-bold transition">
+                    Pesan Paket Strip (IDR 25.000) →
+                </button>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 border border-amber-900/15 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-950 text-[11px] font-extrabold uppercase">Paket 02 • Kartu 4R (2 Pose)</span>
+                        <span id="card-price-card2" class="text-lg font-extrabold text-amber-900">IDR 25.000</span>
+                    </div>
+                    <h3 class="font-serif-wedding text-2xl font-bold text-stone-900">Luxury Postcard 4R Edition (2400 × 3600 px)</h3>
+                    <p class="text-xs text-stone-600 mt-1.5 leading-relaxed">
+                        Sesi pemotretan 2 pose format lebar (landscape) resolusi cetak tinggi 4R, dilengkapi pilihan frame custom acara dan fitur ulang jepretan (retake) per slot foto.
+                    </p>
+                    <ul class="mt-3 space-y-1.5 text-xs text-stone-700">
+                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> 1 File Digital Kartu 4R 2K Ultra-HD siap cetak</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> 1 File Animated GIF & 1 Video Live Motion HD</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> Dukungan Buku Tamu Digital & Live Wedding Wall</li>
+                    </ul>
+                </div>
+                <button onclick="enterFrameSelection('card2')" class="mt-5 w-full py-3 rounded-xl bg-stone-900 hover:bg-amber-800 text-white text-xs font-bold transition">
+                    Pesan Paket Kartu 4R (IDR 25.000) →
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- SCREEN 1: PILIH DESAIN FRAME & PEMESANAN -->
+    <section id="step-frame-gallery" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+                <h2 class="font-serif-wedding text-3xl sm:text-4xl font-bold text-stone-900" data-i18n="galleryTitle">Pilih Desain Frame & Paket</h2>
+                <p class="text-sm text-stone-500" data-i18n="gallerySubtitle">Pilih desain frame yang diinginkan untuk melanjutkan ke halaman pembayaran.</p>
+            </div>
+
+            <!-- Filter Layout Pills -->
+            <div class="flex flex-wrap items-center gap-2 bg-white p-2 rounded-2xl border border-stone-200 shadow-2xs">
+                <button onclick="filterGalleryFrames('all')" id="tab-all" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-900 text-white transition" data-i18n="tabAll">Semua</button>
+                <button onclick="filterGalleryFrames('strip3')" id="tab-strip3" class="px-4 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 transition" data-i18n="tabStrip3">Strip (3 Foto)</button>
+                <button onclick="filterGalleryFrames('card2')" id="tab-card2" class="px-4 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 transition" data-i18n="tabCard2">Kartu 4R (2 Foto)</button>
+                <button onclick="loadFramesFromDrive(true)" id="btn-refresh-frames" class="p-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 transition" title="Sinkronkan Frame">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
         <div id="gallery-loading" class="hidden py-16 text-center">
-            <div class="inline-block w-8 h-8 border-4 border-amber-200 border-t-amber-800 rounded-full animate-spin mb-3"></div>
-            <p class="text-sm text-stone-500 font-medium" data-i18n="loadingFrames">Loading frame collection...</p>
+            <div class="inline-block w-10 h-10 border-4 border-amber-200 border-t-amber-800 rounded-full animate-spin mb-3"></div>
+            <p class="text-sm text-stone-500 font-semibold" data-i18n="loadingFrames">Memuat koleksi frame...</p>
         </div>
 
-        <!-- Grid Kartu Pilihan Frame -->
         <div id="frame-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </section>
 
-    <!-- LANGKAH 2: STUDIO KAMERA & HASIL PHOTOBOOTH -->
-    <main id="step-booth-studio" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- SCREEN 1.5: PEMBAYARAN QRIS DI DALAM HALAMAN YANG SAMA (KRITERIA 5 MIDTRANS: TIDAK REDIRECT KE WEB LAIN) -->
+    <section id="step-qris-payment" class="hidden flex-1 max-w-lg w-full mx-auto px-4 py-8 flex flex-col justify-center">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-amber-900/10 text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-100 text-amber-950 text-xs font-extrabold uppercase tracking-wider mb-3">
+                <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                <span data-i18n="qrisStepBadge">Checkout & Pembayaran QRIS (IDR)</span>
+            </div>
 
-        <!-- KOLOM KIRI: KONTROL & KAMERA (7 Kolom) -->
-        <div class="lg:col-span-7 flex flex-col gap-4">
+            <h2 class="font-serif-wedding text-3xl font-bold text-stone-900" data-i18n="qrisTitle">Scan QRIS untuk Mulai</h2>
+            <p id="qris-frame-label" class="text-xs text-stone-500 mt-1">Paket: Smart Adaptive Strip (3 Pose)</p>
 
-            <!-- Bar Info Frame Terpilih & Pilihan Filter -->
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-900/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5" data-i18n="selectedFrameLabel">Selected Frame</label>
-                    <div class="flex items-center justify-between bg-amber-50/70 border border-amber-200/80 rounded-xl px-3 py-2">
-                        <div class="truncate pr-2">
-                            <p id="active-frame-title" class="text-xs font-bold text-amber-950 truncate">Smart Adaptive Strip</p>
-                            <p id="active-frame-subtitle" class="text-[11px] text-amber-800/80">3-Photo Strip (Vertical)</p>
-                        </div>
-                        <button onclick="backToFrameGallery()" class="shrink-0 text-xs font-semibold text-amber-900 underline hover:text-amber-700" data-i18n="switchBtn">Switch</button>
-                    </div>
+            <!-- Nominal Harga dalam Rupiah (IDR) -->
+            <div class="mt-4 py-3 px-4 rounded-2xl bg-amber-50 border border-amber-200">
+                <span class="block text-[11px] font-bold uppercase tracking-wider text-amber-800" data-i18n="totalPayLabel">Total Pembayaran (IDR)</span>
+                <span id="qris-amount-display" class="text-3xl font-extrabold text-amber-950">IDR 25.000</span>
+            </div>
+
+            <!-- Box QRIS Code -->
+            <div class="mt-5 flex flex-col items-center justify-center">
+                <div id="qris-loading-spinner" class="py-12 flex flex-col items-center">
+                    <div class="w-10 h-10 border-4 border-amber-200 border-t-amber-800 rounded-full animate-spin mb-2"></div>
+                    <span class="text-xs text-stone-500 font-semibold">Menyiapkan kode QRIS...</span>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-400 mb-1.5" data-i18n="toneLabel">Tone & Retouch Filter</label>
-                    <select id="filter-select" onchange="applyLiveFilter()" class="w-full py-2.5 px-3 rounded-xl border border-stone-200 bg-stone-50 text-xs font-semibold text-stone-700 focus:outline-none focus:ring-2 focus:ring-amber-400">
-                        <option value="natural">✨ Soft Wedding Glow (Recommended)</option>
-                        <option value="none">📷 Original Natural</option>
-                        <option value="warm">🌅 Warm Romantic Film</option>
-                        <option value="bw">🎞️ Classic Editorial B&W</option>
-                        <option value="bright">☀️ Korean Studio Bright</option>
-                    </select>
+                <div id="qris-qr-container" class="hidden p-4 bg-white rounded-2xl border-2 border-stone-200 shadow-inner flex flex-col items-center">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black tracking-wider">QRIS</span>
+                        <span class="text-[11px] font-semibold text-stone-500">GoPay • OVO • DANA • ShopeePay • Mobile Banking</span>
+                    </div>
+                    <div id="qris-code-box" class="flex items-center justify-center"></div>
+                    <img id="qris-image-direct" class="hidden w-56 h-56 object-contain" alt="QRIS Code">
+                    <p id="qris-order-id" class="text-[10px] text-stone-400 font-mono mt-2">ORDER: -</p>
                 </div>
             </div>
 
-            <!-- AI POSE COACH BANNER -->
-            <div class="bg-gradient-to-r from-amber-50 via-white to-rose-50 rounded-2xl px-4 py-3 border border-amber-200/80 shadow-xs flex items-center justify-between gap-3">
+            <!-- Persetujuan S&K Singkat sebelum/saat bayar -->
+            <p class="mt-4 text-[11px] text-stone-500">
+                Dengan melakukan pembayaran, Anda menyetujui
+                <button type="button" onclick="openLegalModal('tnc')" class="text-amber-800 underline font-semibold">Syarat & Ketentuan</button>
+                serta
+                <button type="button" onclick="openLegalModal('refund')" class="text-amber-800 underline font-semibold">Kebijakan Pengembalian Dana</button>.
+            </p>
+
+            <!-- Status Auto-Check Polling -->
+            <div id="qris-status-pill" class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-stone-100 text-stone-700 text-xs font-semibold">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+                <span id="qris-status-text" data-i18n="waitingPaymentText">Menunggu pembayaran... (Deteksi otomatis)</span>
+            </div>
+
+            <!-- Tombol Kontrol QRIS -->
+            <div class="mt-5 flex flex-col gap-2.5">
+                <button id="btn-simulate-paid" onclick="simulateQrisPaid()" class="hidden w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+                    ✓ Simulasi Pembayaran Berhasil (Mode Demo / Sandbox)
+                </button>
+                <button onclick="cancelQrisAndBack()" class="w-full py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-semibold transition" data-i18n="cancelPayBtn">
+                    Batal & Pilih Paket Lain
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- SCREEN 2 & 3: STUDIO KAMERA INTERAKTIF & HASIL -->
+    <main id="step-booth-studio" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- KOLOM KIRI: VIEWPORT KAMERA & TOMBOL SENTUH BESAR (7 Kolom) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+
+            <!-- Pose Coach Bar Simpel -->
+            <div class="bg-white rounded-2xl px-4 py-3 border border-amber-900/10 shadow-2xs flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-8 h-8 rounded-xl bg-amber-900 text-amber-100 flex items-center justify-center shrink-0">
+                    <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center shrink-0">
                         <i data-lucide="sparkles" class="w-4 h-4"></i>
-                    </div>
+                    </span>
                     <div class="min-w-0">
-                        <span class="block text-[10px] font-bold uppercase tracking-widest text-amber-800" data-i18n="poseCoachLabel">Pose Coach Idea</span>
-                        <p id="pose-coach-text" class="text-xs sm:text-sm font-semibold text-stone-800 truncate">Shot #1: Classic Royal Smile & Warm Glance</p>
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-stone-400" data-i18n="poseCoachLabel">Ide Gaya</span>
+                        <p id="pose-coach-text" class="text-xs sm:text-sm font-bold text-stone-800 truncate">Shot #1: Classic Royal Smile</p>
                     </div>
                 </div>
-                <button onclick="shufflePoseIdeas()" class="shrink-0 px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-semibold flex items-center gap-1 transition">
-                    <i data-lucide="shuffle" class="w-3 h-3"></i>
-                    <span data-i18n="shufflePoseBtn">New Pose</span>
+                <button onclick="shufflePoseIdeas()" class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 text-xs font-bold flex items-center gap-1.5 transition">
+                    <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                    <span data-i18n="shufflePoseBtn">Acak Gaya</span>
                 </button>
             </div>
 
             <!-- Viewport Kamera Live -->
-            <div class="relative w-full bg-stone-900 rounded-3xl overflow-hidden shadow-lg border-4 border-white aspect-[4/3] flex items-center justify-center">
+            <div class="relative w-full bg-stone-900 rounded-3xl overflow-hidden shadow-xl border-4 border-white aspect-[4/3] flex items-center justify-center">
                 <video id="webcam" autoplay playsinline muted class="w-full h-full object-cover transition duration-300 mirror-mode"></video>
 
-                <!-- Panduan Framing Halus -->
-                <div class="absolute inset-4 border border-white/25 rounded-2xl pointer-events-none flex flex-col justify-between p-3">
-                    <div class="flex justify-between items-center text-white/80 text-xs font-medium">
-                        <span id="shot-indicator" class="bg-black/40 backdrop-blur-sm px-3 py-1 rounded-full">Ready • 0 / 3 Shots</span>
-                        <span id="ai-status-text" class="bg-amber-900/60 backdrop-blur-sm px-3 py-1 rounded-full text-amber-100">2K Ultra-HD + Live Motion</span>
+                <!-- HUD Minimalis di Atas Kamera -->
+                <div class="absolute inset-4 pointer-events-none flex flex-col justify-between">
+                    <div class="flex justify-between items-center text-white text-xs font-bold">
+                        <span id="shot-indicator" class="bg-black/50 backdrop-blur-md px-3.5 py-1.5 rounded-full">0 / 3 Foto</span>
+                        <span id="ai-status-text" class="bg-amber-900/75 backdrop-blur-md px-3.5 py-1.5 rounded-full text-amber-100">2K Studio</span>
                     </div>
-                    <div id="live-pose-pill" class="self-center bg-black/55 backdrop-blur-md text-white px-4 py-1.5 rounded-full text-xs font-semibold border border-white/20 shadow-lg">
-                        ✨ Ready to Shine!
+                    <div id="live-pose-pill" class="self-center bg-black/60 backdrop-blur-md text-white px-5 py-2 rounded-full text-xs sm:text-sm font-bold border border-white/20 shadow-lg">
+                        ✨ Siap Berpose!
                     </div>
                 </div>
 
                 <!-- Angka Countdown Besar -->
-                <div id="countdown-overlay" class="hidden absolute inset-0 bg-black/30 backdrop-blur-[2px] flex flex-col items-center justify-center z-20">
-                    <span id="countdown-number" class="text-white font-serif-wedding text-9xl font-bold drop-shadow-[0_4px_24px_rgba(0,0,0,0.5)]">3</span>
-                    <span id="countdown-pose-hint" class="mt-2 px-4 py-1 rounded-full bg-black/60 text-amber-200 text-xs font-semibold">Smile!</span>
+                <div id="countdown-overlay" class="hidden absolute inset-0 bg-black/35 backdrop-blur-[2px] flex flex-col items-center justify-center z-20">
+                    <span id="countdown-number" class="text-white font-serif-wedding text-9xl font-bold drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)]">3</span>
+                    <span id="countdown-pose-hint" class="mt-2 px-5 py-1.5 rounded-full bg-black/70 text-amber-200 text-sm font-bold">Senyum!</span>
                 </div>
 
                 <!-- Pesan Error Kamera -->
                 <div id="camera-error" class="hidden absolute inset-0 bg-stone-900 text-white flex flex-col items-center justify-center p-6 text-center z-30">
                     <i data-lucide="camera-off" class="w-12 h-12 text-amber-400 mb-3"></i>
-                    <h3 class="font-semibold text-lg" data-i18n="camBlockedTitle">Camera Access Needed</h3>
-                    <p class="text-sm text-stone-300 max-w-md mt-1" data-i18n="camBlockedDesc">Please allow camera permission in your browser to start the photobooth.</p>
-                    <button onclick="initCamera()" class="mt-4 px-5 py-2 bg-amber-500 text-stone-950 font-semibold rounded-full text-sm hover:bg-amber-400" data-i18n="retryCamBtn">Try Camera Again</button>
+                    <h3 class="font-bold text-lg" data-i18n="camBlockedTitle">Akses Kamera Diperlukan</h3>
+                    <p class="text-sm text-stone-300 max-w-md mt-1" data-i18n="camBlockedDesc">Izinkan akses kamera pada browser untuk memulai.</p>
+                    <button onclick="initCamera()" class="mt-4 px-6 py-2.5 bg-amber-500 text-stone-950 font-bold rounded-full text-sm hover:bg-amber-400" data-i18n="retryCamBtn">Coba Lagi</button>
                 </div>
             </div>
 
-            <!-- Tombol Aksi Utama -->
-            <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl shadow-sm border border-amber-900/10">
-                <button id="btn-start-session" onclick="startPhotoSession()" class="flex-1 min-w-[200px] flex items-center justify-center gap-2.5 bg-gradient-to-r from-amber-800 to-amber-950 hover:from-amber-900 hover:to-black text-white font-semibold py-3.5 px-6 rounded-xl shadow-md transition transform active:scale-[0.99]">
-                    <i data-lucide="camera" class="w-5 h-5"></i>
-                    <span data-i18n="startBtn">Start Photo Session</span>
+            <!-- Visual Filter Pills -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button onclick="selectFilterPill('natural')" data-filter="natural" class="filter-pill shrink-0 px-4 py-2.5 rounded-2xl text-xs font-bold bg-amber-900 text-white transition">✨ Soft Glow</button>
+                <button onclick="selectFilterPill('none')" data-filter="none" class="filter-pill shrink-0 px-4 py-2.5 rounded-2xl text-xs font-bold bg-white text-stone-700 border border-stone-200 hover:bg-stone-100 transition">📷 Natural</button>
+                <button onclick="selectFilterPill('warm')" data-filter="warm" class="filter-pill shrink-0 px-4 py-2.5 rounded-2xl text-xs font-bold bg-white text-stone-700 border border-stone-200 hover:bg-stone-100 transition">🌅 Warm Film</button>
+                <button onclick="selectFilterPill('bw')" data-filter="bw" class="filter-pill shrink-0 px-4 py-2.5 rounded-2xl text-xs font-bold bg-white text-stone-700 border border-stone-200 hover:bg-stone-100 transition">🎞️ Classic B&W</button>
+                <button onclick="selectFilterPill('bright')" data-filter="bright" class="filter-pill shrink-0 px-4 py-2.5 rounded-2xl text-xs font-bold bg-white text-stone-700 border border-stone-200 hover:bg-stone-100 transition">☀️ Bright Studio</button>
+            </div>
+
+            <!-- Big Shutter Button Bar -->
+            <div class="flex items-center gap-3">
+                <button id="btn-start-session" onclick="startPhotoSession()" class="flex-1 flex items-center justify-center gap-3 bg-gradient-to-r from-amber-800 to-stone-950 hover:from-amber-900 hover:to-black text-white font-extrabold text-base sm:text-lg py-4 px-6 rounded-2xl shadow-lg transition transform active:scale-[0.98]">
+                    <i data-lucide="camera" class="w-6 h-6"></i>
+                    <span data-i18n="startBtn">MULAI FOTO</span>
                 </button>
 
-                <button id="btn-reset-session" onclick="resetSession()" class="hidden items-center justify-center gap-2 bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold py-3.5 px-5 rounded-xl transition">
-                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                    <span data-i18n="retakeAllBtn">Retake All</span>
+                <button id="btn-reset-session" onclick="resetSession()" class="hidden items-center justify-center gap-2 bg-white hover:bg-stone-100 text-stone-800 font-bold py-4 px-5 rounded-2xl border border-stone-300 transition">
+                    <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                    <span class="hidden sm:inline" data-i18n="retakeAllBtn">Ulangi</span>
                 </button>
             </div>
 
             <!-- Thumbnail Slot untuk Retake Per Foto -->
-            <div id="thumbnails-container" class="hidden bg-white p-4 rounded-2xl shadow-sm border border-amber-900/10">
-                <p class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-3" data-i18n="retakeSlotHint">Click a photo below if you want to retake a specific shot:</p>
+            <div id="thumbnails-container" class="hidden bg-white p-3.5 rounded-2xl border border-stone-200">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-2.5" data-i18n="retakeSlotHint">Sentuh foto di bawah jika ingin mengulang jepretan:</p>
                 <div id="thumbnails-grid" class="grid grid-cols-3 gap-3"></div>
             </div>
         </div>
 
-        <!-- KOLOM KANAN: LIVE PREVIEW STRIP / KARTU & UNDUH (5 Kolom) -->
+        <!-- KOLOM KANAN: LIVE PREVIEW & PANEL HASIL BER-TAB SIMPEL (5 Kolom) -->
         <div class="lg:col-span-5 flex flex-col items-center">
-            <div class="w-full bg-white rounded-3xl p-5 shadow-sm border border-amber-900/10 flex flex-col items-center">
+            <div class="w-full bg-white rounded-3xl p-5 shadow-md border border-amber-900/10 flex flex-col items-center">
                 <div class="w-full flex items-center justify-between mb-3">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-stone-400" data-i18n="previewTitle">2K Print Preview</span>
-                    <span id="preview-badge" class="text-xs font-medium text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">1200 × 3600 px (2K)</span>
+                    <span id="active-frame-title" class="text-xs font-extrabold text-stone-800 truncate">Smart Adaptive Strip</span>
+                    <span id="preview-badge" class="text-[11px] font-bold text-amber-900 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">2K Ultra-HD</span>
                 </div>
 
                 <!-- Canvas Hasil Akhir -->
-                <div class="w-full flex justify-center bg-stone-100/80 rounded-2xl p-4 border border-stone-200/70">
-                    <canvas id="final-canvas" class="max-h-[480px] w-auto rounded-lg shadow-md bg-white"></canvas>
+                <div class="w-full flex justify-center bg-stone-100/90 rounded-2xl p-3.5 border border-stone-200/70">
+                    <canvas id="final-canvas" class="max-h-[430px] w-auto rounded-xl shadow-md bg-white"></canvas>
                 </div>
 
                 <!-- KARTU UCAPAN PERSONAL GEMINI -->
-                <div id="ai-wish-card" class="hidden w-full mt-3.5 p-3 rounded-xl bg-amber-50/90 border border-amber-200/80 text-center">
-                    <span id="ai-wish-badge" class="block text-[10px] font-bold uppercase tracking-widest text-amber-800/70 mb-0.5" data-i18n="personalNoteLabel">✨ Personalized Wedding Note</span>
-                    <p id="ai-wish-text" class="font-serif-wedding italic text-base font-semibold text-amber-950">"Forever & Always"</p>
+                <div id="ai-wish-card" class="hidden w-full mt-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-center">
+                    <p id="ai-wish-text" class="font-serif-wedding italic text-base font-bold text-amber-950">"Forever & Always"</p>
                 </div>
 
-                <!-- LIVE MOTION PREVIEW (VIDEO & GIF) -->
-                <div id="motion-preview-card" class="hidden w-full mt-3.5 p-3 rounded-xl bg-stone-50 border border-stone-200 text-center">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-amber-900 flex items-center gap-1">
-                            <i data-lucide="film" class="w-3.5 h-3.5"></i> <span data-i18n="liveMotionTitle">Live Motion Moments</span>
-                        </span>
-                        <span id="motion-status-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-semibold">Processing GIF...</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div class="bg-black rounded-lg overflow-hidden aspect-[4/3] relative">
-                            <video id="motion-video-player" autoplay loop muted playsinline class="w-full h-full object-cover"></video>
-                            <span class="absolute bottom-1 left-1.5 text-[9px] bg-black/60 text-white px-1.5 py-0.5 rounded font-semibold">HD VIDEO</span>
-                        </div>
-                        <div class="bg-stone-200 rounded-lg overflow-hidden aspect-[4/3] relative flex items-center justify-center">
-                            <img id="motion-gif-player" class="w-full h-full object-cover hidden" alt="Live GIF">
-                            <span id="gif-loading-text" class="text-[10px] text-stone-500 animate-pulse">Creating GIF...</span>
-                            <span class="absolute bottom-1 left-1.5 text-[9px] bg-black/60 text-white px-1.5 py-0.5 rounded font-semibold">GIF</span>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2 mt-2">
-                        <button id="btn-dl-video" onclick="downloadMotionVideo()" class="py-1.5 px-2.5 rounded-lg bg-stone-800 hover:bg-black text-white text-[11px] font-semibold flex items-center justify-center gap-1 transition">
-                            <i data-lucide="video" class="w-3 h-3"></i>
-                            <span data-i18n="dlVideoBtn">Save Video</span>
+                <!-- PANEL AKSI HASIL DENGAN TAB RAPI -->
+                <div id="result-actions" class="w-full mt-4 hidden">
+                    <!-- Quick Download Buttons -->
+                    <div class="grid grid-cols-2 gap-2 mb-3">
+                        <button onclick="downloadStrip()" class="flex items-center justify-center gap-1.5 bg-stone-900 hover:bg-black text-white font-bold py-3 px-3 rounded-xl transition text-xs">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span data-i18n="downloadBtn">Simpan Foto 2K</span>
                         </button>
-                        <button id="btn-dl-gif" onclick="downloadMotionGif()" class="py-1.5 px-2.5 rounded-lg bg-amber-800 hover:bg-amber-950 text-white text-[11px] font-semibold flex items-center justify-center gap-1 transition">
-                            <i data-lucide="sparkles" class="w-3 h-3"></i>
-                            <span data-i18n="dlGifBtn">Save GIF</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- PANEL UNDUH, PRINT 4R DOUBLE STRIP, EMAIL & GOOGLE DRIVE -->
-                <div id="result-actions" class="w-full mt-4 space-y-2.5 hidden">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <button onclick="downloadStrip()" class="w-full flex items-center justify-center gap-2 bg-stone-900 hover:bg-black text-white font-semibold py-3 px-3 rounded-xl transition text-xs">
-                            <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
-                            <span data-i18n="downloadBtn">Download 2K (PNG)</span>
-                        </button>
-                        <button id="btn-dl-dual-4r" onclick="downloadDualPrint4R()" class="w-full flex items-center justify-center gap-2 bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold py-3 px-3 rounded-xl border border-stone-300 transition text-xs">
-                            <i data-lucide="printer" class="w-4 h-4 shrink-0 text-amber-800"></i>
-                            <span data-i18n="dualPrintBtn">4R Dual Print (2×)</span>
+                        <button id="btn-dl-dual-4r" onclick="downloadDualPrint4R()" class="flex items-center justify-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold py-3 px-3 rounded-xl border border-stone-300 transition text-xs">
+                            <i data-lucide="printer" class="w-4 h-4 text-amber-800"></i>
+                            <span data-i18n="dualPrintBtn">Cetak Ganda 4R</span>
                         </button>
                     </div>
 
-                    <button id="btn-save-drive" onclick="processAndUploadToCloud()" class="w-full flex items-center justify-center gap-2 bg-amber-100 hover:bg-amber-200 text-amber-950 font-semibold py-3 rounded-xl transition text-sm border border-amber-300">
-                        <i data-lucide="cloud-upload" class="w-4 h-4"></i>
-                        <span data-i18n="saveQrBtn">Save 2K & Generate QR</span>
-                    </button>
+                    <!-- Tab Navigation -->
+                    <div class="grid grid-cols-4 gap-1 bg-stone-100 p-1 rounded-xl text-[11px] font-bold mb-3">
+                        <button onclick="switchResultTab('qr')" id="rtab-qr" class="py-2 rounded-lg bg-white text-amber-950 shadow-2xs transition">QR Code</button>
+                        <button onclick="switchResultTab('motion')" id="rtab-motion" class="py-2 rounded-lg text-stone-500 hover:text-stone-800 transition">GIF/Video</button>
+                        <button onclick="switchResultTab('email')" id="rtab-email" class="py-2 rounded-lg text-stone-500 hover:text-stone-800 transition">Email</button>
+                        <button onclick="switchResultTab('wish')" id="rtab-wish" class="py-2 rounded-lg text-stone-500 hover:text-stone-800 transition">Ucapan</button>
+                    </div>
 
-                    <!-- KIRIM LANGSUNG VIA EMAIL -->
-                    <div class="pt-1">
-                        <div class="flex gap-2">
-                            <input id="input-guest-email" type="email" placeholder="guest@email.com" oninput="resetKioskIdle()" class="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-300 bg-stone-50 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
-                            <button id="btn-send-email" onclick="sendPhotoToEmail()" class="px-4 py-2.5 rounded-xl bg-amber-800 hover:bg-amber-950 text-white font-semibold text-xs flex items-center gap-1.5 shrink-0 transition">
-                                <i data-lucide="mail" class="w-3.5 h-3.5"></i>
-                                <span data-i18n="sendEmailBtn">Send Email</span>
-                            </button>
+                    <!-- TAB 1: QR CODE & GOOGLE DRIVE -->
+                    <div id="rpanel-qr" class="space-y-2.5">
+                        <button id="btn-save-drive" onclick="processAndUploadToCloud()" class="w-full flex items-center justify-center gap-2 bg-amber-800 hover:bg-amber-950 text-white font-bold py-3 rounded-xl transition text-xs shadow-sm">
+                            <i data-lucide="qr-code" class="w-4 h-4"></i>
+                            <span data-i18n="saveQrBtn">Buat QR Code HP</span>
+                        </button>
+
+                        <div id="qr-section" class="hidden pt-2 flex flex-col items-center text-center">
+                            <p class="text-xs font-bold text-stone-600 mb-2" data-i18n="scanQrLabel">Scan QR untuk Unduh di HP:</p>
+                            <div id="qrcode-box" class="p-3 bg-white rounded-2xl border border-stone-200 shadow-inner"></div>
+                            <div class="mt-2 flex flex-wrap items-center justify-center gap-3">
+                                <a id="drive-direct-link" href="#" target="_blank" class="text-xs text-amber-800 underline font-bold">Foto 2K</a>
+                                <a id="drive-gif-link" href="#" target="_blank" class="hidden text-xs text-amber-700 underline font-bold">GIF</a>
+                                <a id="drive-video-link" href="#" target="_blank" class="hidden text-xs text-stone-700 underline font-bold">Video</a>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- BUKU TAMU DIGITAL (DIGITAL WEDDING GUESTBOOK) -->
-                    <div class="mt-3 p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-2.5">
+                    <!-- TAB 2: LIVE MOTION (VIDEO & GIF) -->
+                    <div id="rpanel-motion" class="hidden">
+                        <div id="motion-preview-card" class="p-3 rounded-2xl bg-stone-50 border border-stone-200 text-center">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-900" data-i18n="liveMotionTitle">Momen Live Motion</span>
+                                <span id="motion-status-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">Memproses...</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="bg-black rounded-xl overflow-hidden aspect-[4/3] relative">
+                                    <video id="motion-video-player" autoplay loop muted playsinline class="w-full h-full object-cover"></video>
+                                    <span class="absolute bottom-1 left-1.5 text-[9px] bg-black/60 text-white px-1.5 py-0.5 rounded font-bold">VIDEO</span>
+                                </div>
+                                <div class="bg-stone-200 rounded-xl overflow-hidden aspect-[4/3] relative flex items-center justify-center">
+                                    <img id="motion-gif-player" class="w-full h-full object-cover hidden" alt="Live GIF">
+                                    <span id="gif-loading-text" class="text-[10px] text-stone-500 animate-pulse">Membuat GIF...</span>
+                                    <span class="absolute bottom-1 left-1.5 text-[9px] bg-black/60 text-white px-1.5 py-0.5 rounded font-bold">GIF</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 mt-2.5">
+                                <button id="btn-dl-video" onclick="downloadMotionVideo()" class="py-2 px-2.5 rounded-xl bg-stone-800 hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-1 transition">
+                                    <i data-lucide="video" class="w-3.5 h-3.5"></i>
+                                    <span data-i18n="dlVideoBtn">Simpan Video</span>
+                                </button>
+                                <button id="btn-dl-gif" onclick="downloadMotionGif()" class="py-2 px-2.5 rounded-xl bg-amber-800 hover:bg-amber-950 text-white text-xs font-bold flex items-center justify-center gap-1 transition">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                    <span data-i18n="dlGifBtn">Simpan GIF</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: SEND TO EMAIL -->
+                    <div id="rpanel-email" class="hidden space-y-2.5">
+                        <p class="text-xs text-stone-500" data-i18n="emailSubHint">Kirim Foto 2K, GIF & tautan Video HD langsung ke emailmu:</p>
+                        <input id="input-guest-email" type="email" placeholder="nama@email.com" oninput="resetKioskIdle()" class="w-full px-3.5 py-3 rounded-xl border border-stone-300 bg-stone-50 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <button id="btn-send-email" onclick="sendPhotoToEmail()" class="w-full py-3 rounded-xl bg-amber-800 hover:bg-amber-950 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="mail" class="w-4 h-4"></i>
+                            <span data-i18n="sendEmailBtn">Kirim Foto, GIF & Video</span>
+                        </button>
+                    </div>
+
+                    <!-- TAB 4: DIGITAL WEDDING GUESTBOOK -->
+                    <div id="rpanel-wish" class="hidden space-y-2.5">
                         <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
-                                <i data-lucide="book-heart" class="w-3.5 h-3.5"></i>
-                                <span data-i18n="guestbookTitle">Digital Wedding Guestbook</span>
-                            </span>
-                            <button type="button" id="btn-ai-wish" onclick="generateAiGuestWish()" class="text-[11px] font-semibold text-amber-900 bg-white hover:bg-amber-100 px-2.5 py-1 rounded-lg border border-amber-300 flex items-center gap-1 transition">
+                            <span class="text-[11px] font-bold text-amber-900" data-i18n="guestbookTitle">Tulis Ucapan & Doa</span>
+                            <button type="button" id="btn-ai-wish" onclick="generateAiGuestWish()" class="text-[11px] font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 px-2.5 py-1 rounded-lg border border-amber-300 flex items-center gap-1 transition">
                                 <i data-lucide="wand-2" class="w-3 h-3"></i>
-                                <span data-i18n="aiWishHelperBtn">AI Wish Helper</span>
+                                <span data-i18n="aiWishHelperBtn">Bantu Tulis Doa</span>
                             </button>
                         </div>
-                        <input id="input-guest-name" type="text" placeholder="Your Name (e.g. Andi & Putri)" oninput="resetKioskIdle()" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-400">
-                        <textarea id="input-guest-wish" rows="2" placeholder="Write a warm wedding wish for Kevin & Lala..." oninput="resetKioskIdle()" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"></textarea>
-                        <button id="btn-save-guestbook" onclick="submitGuestbookWish()" class="w-full py-2.5 rounded-xl bg-amber-900 hover:bg-black text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                        <input id="input-guest-name" type="text" placeholder="Nama Anda" oninput="resetKioskIdle()" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 bg-stone-50 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        <textarea id="input-guest-wish" rows="2" placeholder="Tuliskan ucapan untuk acara ini..." oninput="resetKioskIdle()" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-stone-50 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"></textarea>
+                        <button id="btn-save-guestbook" onclick="submitGuestbookWish()" class="w-full py-3 rounded-xl bg-amber-900 hover:bg-black text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
                             <i data-lucide="send" class="w-3.5 h-3.5"></i>
-                            <span data-i18n="saveWishBtn">Sign Guestbook & Post to Wall</span>
+                            <span data-i18n="saveWishBtn">Kirim ke Wedding Wall</span>
                         </button>
-                    </div>
-
-                    <!-- Area Tampil QR Code -->
-                    <div id="qr-section" class="hidden pt-3 border-t border-stone-100 flex flex-col items-center text-center">
-                        <p class="text-xs font-semibold text-stone-600 mb-2" data-i18n="scanQrLabel">Scan QR to Save on Your Phone:</p>
-                        <div id="qrcode-box" class="p-3 bg-white rounded-2xl border border-stone-200 shadow-inner"></div>
-                        <div class="mt-2.5 flex flex-wrap items-center justify-center gap-3">
-                            <a id="drive-direct-link" href="#" target="_blank" class="text-xs text-amber-800 underline font-semibold" data-i18n="openLinkLabel">2K Photo Link</a>
-                            <a id="drive-gif-link" href="#" target="_blank" class="hidden text-xs text-amber-700 underline font-semibold">GIF Link</a>
-                            <a id="drive-video-link" href="#" target="_blank" class="hidden text-xs text-stone-700 underline font-semibold">Video Link</a>
-                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- MODAL LIVE WEDDING WALL (GALERI REAL-TIME CAROUSEL UNTUK TV / VENUE) -->
+    <!-- FOOTER BISNIS & KEPATUHAN MIDTRANS (SYARAT & KETENTUAN, KEBIJAKAN REFUND, KONTAK BISNIS) -->
+    <footer class="w-full bg-white border-t border-amber-900/10 px-5 py-6 mt-8">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-stone-600">
+            <!-- Info Layanan & Mata Uang -->
+            <div>
+                <div class="flex items-center gap-2 font-serif-wedding text-lg font-bold text-stone-900">
+                    <i data-lucide="camera" class="w-4 h-4 text-amber-800"></i>
+                    <span>Lumina Studio Photobox</span>
+                </div>
+                <p class="mt-1.5 leading-relaxed text-stone-500">
+                    Penyedia layanan perangkat lunak dan kiosk photobooth digital interaktif untuk pernikahan, acara korporat, dan pameran. Seluruh transaksi menggunakan mata uang Rupiah (IDR).
+                </p>
+            </div>
+
+            <!-- Tautan Legal (Syarat & Ketentuan + Kebijakan Pengembalian Dana) -->
+            <div>
+                <h4 class="font-bold text-stone-900 uppercase tracking-wider text-[11px] mb-2">Informasi & Kebijakan Pelanggan</h4>
+                <ul class="space-y-1.5">
+                    <li>
+                        <button onclick="openLegalModal('tnc')" class="hover:text-amber-800 underline font-medium transition">
+                            Syarat & Ketentuan Layanan (Terms & Conditions)
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="openLegalModal('refund')" class="hover:text-amber-800 underline font-medium transition">
+                            Kebijakan Pengembalian Dana & Pembatalan (Refund Policy)
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="openLegalModal('privacy')" class="hover:text-amber-800 underline font-medium transition">
+                            Kebijakan Privasi & Penyimpanan Foto
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Informasi Kontak Bisnis Resmi (Kriteria 3 Midtrans) -->
+            <div>
+                <h4 class="font-bold text-stone-900 uppercase tracking-wider text-[11px] mb-2">Hubungi Kami (Customer Support)</h4>
+                <ul class="space-y-1 text-stone-600">
+                    <li class="flex items-center gap-2">
+                        <i data-lucide="phone" class="w-3.5 h-3.5 text-amber-800 shrink-0"></i>
+                        <span id="footer-phone">WhatsApp / Telp: 082110960828</span>
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <i data-lucide="mail" class="w-3.5 h-3.5 text-amber-800 shrink-0"></i>
+                        <span id="footer-email">Email: kevinseagalvevo@gmail.com</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-800 shrink-0 mt-0.5"></i>
+                        <span id="footer-address">Jl. Haji Mahmud No. 35, Bintara Jaya, Bekasi Barat</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-5 pt-4 border-t border-stone-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-stone-400">
+            <span>© 2026 Lumina Studio Photobox. Seluruh hak cipta dilindungi undang-undang.</span>
+            <span>Pembayaran aman diproses menggunakan Rupiah (IDR) via QRIS Midtrans.</span>
+        </div>
+    </footer>
+
+    <!-- MODAL SYARAT & KETENTUAN, KEBIJAKAN PENGEMBALIAN DANA, & KONTAK (STANDAR MIDTRANS) -->
+    <div id="legal-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-stone-200 max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between pb-4 border-b border-stone-200">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Lumina Studio Photobox</span>
+                    <h3 id="legal-modal-title" class="font-serif-wedding text-2xl sm:text-3xl font-bold text-stone-900">Syarat & Ketentuan Layanan</h3>
+                </div>
+                <button onclick="closeLegalModal()" class="p-2 rounded-full hover:bg-stone-100 text-stone-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Tab Navigasi Dokumen Legal -->
+            <div class="flex flex-wrap gap-2 py-3 border-b border-stone-100 text-xs font-bold">
+                <button onclick="openLegalModal('tnc')" id="ltab-tnc" class="px-3.5 py-1.5 rounded-xl bg-amber-900 text-white transition">Syarat & Ketentuan</button>
+                <button onclick="openLegalModal('refund')" id="ltab-refund" class="px-3.5 py-1.5 rounded-xl bg-stone-100 text-stone-600 hover:bg-stone-200 transition">Kebijakan Pengembalian Dana</button>
+                <button onclick="openLegalModal('privacy')" id="ltab-privacy" class="px-3.5 py-1.5 rounded-xl bg-stone-100 text-stone-600 hover:bg-stone-200 transition">Kebijakan Privasi</button>
+                <button onclick="openLegalModal('contact')" id="ltab-contact" class="px-3.5 py-1.5 rounded-xl bg-stone-100 text-stone-600 hover:bg-stone-200 transition">Kontak Bisnis</button>
+            </div>
+
+            <!-- Konten Dokumen -->
+            <div id="legal-modal-body" class="py-4 overflow-y-auto text-xs sm:text-sm text-stone-700 space-y-4 leading-relaxed">
+            </div>
+
+            <div class="pt-4 border-t border-stone-200 flex justify-end">
+                <button onclick="closeLegalModal()" class="px-6 py-2.5 rounded-xl bg-stone-900 hover:bg-black text-white text-xs font-bold transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL LIVE WEDDING WALL -->
     <div id="wedding-wall-modal" class="hidden fixed inset-0 bg-stone-950/95 backdrop-blur-md z-50 flex flex-col justify-between p-4 sm:p-8 overflow-hidden">
         <div class="max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-stone-800">
             <div>
                 <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-400">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> LIVE WEDDING WALL • AUTO-CAROUSEL
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> LIVE GALLERY WALL
                 </span>
                 <h2 class="font-serif-wedding text-3xl sm:text-4xl font-bold text-white mt-0.5">The Wedding of <span id="wall-couple-name">Kevin & Lala</span></h2>
             </div>
             <div class="flex items-center gap-2.5">
-                <button onclick="scrollWeddingWall(-1)" class="p-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 transition" title="Scroll Left">
+                <button onclick="scrollWeddingWall(-1)" class="p-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 transition">
                     <i data-lucide="chevron-left" class="w-4 h-4"></i>
                 </button>
-                <button onclick="scrollWeddingWall(1)" class="p-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 transition" title="Scroll Right">
+                <button onclick="scrollWeddingWall(1)" class="p-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 transition">
                     <i data-lucide="chevron-right" class="w-4 h-4"></i>
                 </button>
                 <button onclick="fetchWeddingWallItems()" class="px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition">
                     <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                    <span data-i18n="refreshWallBtn">Refresh Feed</span>
+                    <span data-i18n="refreshWallBtn">Segarkan</span>
                 </button>
                 <button onclick="closeWeddingWall()" class="p-2.5 rounded-full bg-stone-800 hover:bg-stone-700 text-white transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -401,10 +627,9 @@
 
         <div id="wall-loading" class="my-auto text-center text-stone-400">
             <div class="inline-block w-8 h-8 border-4 border-stone-700 border-t-amber-400 rounded-full animate-spin mb-3"></div>
-            <p class="text-sm" data-i18n="wallLoadingText">Loading latest wedding memories...</p>
+            <p class="text-sm" data-i18n="wallLoadingText">Memuat galeri kenangan terbaru...</p>
         </div>
 
-        <!-- Horizontal Auto-Scrolling Carousel Track -->
         <div class="relative w-full my-auto py-4">
             <div id="wall-carousel-track"
                  onmouseenter="wallCarouselPaused = true"
@@ -416,7 +641,7 @@
         </div>
 
         <div class="max-w-7xl w-full mx-auto pt-4 border-t border-stone-900 flex items-center justify-between text-xs text-stone-500">
-            <span>Lumina Studio • Keepsake Booth</span>
+            <span>Lumina Photobox</span>
             <span id="wall-counter-text">Live Memories Feed</span>
         </div>
     </div>
@@ -427,27 +652,50 @@
             <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-900 flex items-center justify-center mx-auto mb-3">
                 <i data-lucide="lock" class="w-5 h-5"></i>
             </div>
-            <h3 class="font-serif-wedding text-xl font-bold text-stone-900">Admin Access</h3>
-            <p class="text-xs text-stone-500 mt-1 mb-4">Enter 4-digit PIN to open settings</p>
+            <h3 class="font-serif-wedding text-xl font-bold text-stone-900">Akses Admin</h3>
+            <p class="text-xs text-stone-500 mt-1 mb-4">Masukkan PIN untuk membuka pengaturan</p>
             <input id="input-admin-pin" type="password" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="w-full text-center tracking-widest text-lg font-bold px-3 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500 mb-3">
             <div class="flex gap-2">
-                <button onclick="document.getElementById('pin-modal').classList.add('hidden')" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-stone-100 text-stone-600">Cancel</button>
-                <button onclick="verifyAdminPin()" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-amber-900 text-white">Unlock</button>
+                <button onclick="document.getElementById('pin-modal').classList.add('hidden')" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-stone-100 text-stone-600">Batal</button>
+                <button onclick="verifyAdminPin()" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-amber-900 text-white">Buka</button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL PENGATURAN ACARA & APPS SCRIPT -->
+    <!-- MODAL PENGATURAN ACARA, QRIS PAY-PER-PHOTO & KONTAK BISNIS -->
     <div id="settings-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-100 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
-                <h2 class="font-serif-wedding text-2xl font-bold text-stone-900" data-i18n="settingsTitle">Event & System Settings</h2>
+                <h2 class="font-serif-wedding text-2xl font-bold text-stone-900" data-i18n="settingsTitle">Pengaturan Photobox</h2>
                 <button onclick="toggleSettingsModal()" class="p-1.5 rounded-full hover:bg-stone-100 text-stone-500">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
             <div class="space-y-4 text-sm">
+                <!-- Pengaturan Pay-Per-Photo QRIS -->
+                <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="font-bold text-amber-950 text-xs">Mode Pembayaran QRIS (Pay-Per-Photo)</p>
+                            <p class="text-[11px] text-amber-800/80">Wajibkan pembayaran QRIS (IDR) sebelum sesi foto.</p>
+                        </div>
+                        <input id="input-pay-mode" type="checkbox" class="w-4 h-4 accent-amber-800 rounded">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-amber-950 text-xs mb-1">Harga per Sesi (IDR / Rupiah)</label>
+                        <input id="input-session-price" type="number" min="1000" step="1000" value="25000" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold">
+                    </div>
+                </div>
+
+                <!-- Informasi Kontak Merchant (Kriteria Midtrans) -->
+                <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2.5">
+                    <p class="font-bold text-stone-800 text-xs">Informasi Kontak Bisnis (Tampil di Footer & S&K)</p>
+                    <input id="input-biz-phone" type="text" placeholder="Nomor WhatsApp / Telepon" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs">
+                    <input id="input-biz-email" type="email" placeholder="Email Customer Support" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs">
+                    <input id="input-biz-address" type="text" placeholder="Alamat Usaha / Operasional" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs">
+                </div>
+
                 <div>
                     <label class="block font-semibold text-stone-700 mb-1" data-i18n="gasUrlLabel">Google Apps Script Web App URL</label>
                     <input id="input-gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-xs">
@@ -455,44 +703,42 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-semibold text-stone-700 mb-1" data-i18n="coupleNameLabel">Couple / Event Name</label>
+                        <label class="block font-semibold text-stone-700 mb-1" data-i18n="coupleNameLabel">Nama Acara / Pasangan</label>
                         <input id="input-couple-name" type="text" value="Kevin & Lala" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs">
                     </div>
                     <div>
-                        <label class="block font-semibold text-stone-700 mb-1" data-i18n="eventDateLabel">Event Date</label>
+                        <label class="block font-semibold text-stone-700 mb-1" data-i18n="eventDateLabel">Tanggal Acara</label>
                         <input id="input-event-date" type="text" value="19 DECEMBER 2026" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block font-semibold text-stone-700 mb-1">API Secret Token (Optional)</label>
-                        <input id="input-api-token" type="password" placeholder="Optional backend token" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs">
+                        <label class="block font-semibold text-stone-700 mb-1">API Secret Token</label>
+                        <input id="input-api-token" type="password" placeholder="Opsional" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs">
                     </div>
                     <div>
-                        <label class="block font-semibold text-stone-700 mb-1">Admin PIN</label>
+                        <label class="block font-semibold text-stone-700 mb-1">PIN Admin</label>
                         <input id="input-new-pin" type="text" value="1912" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs">
                     </div>
                 </div>
 
-                <!-- Pemilih Perangkat Kamera -->
                 <div>
-                    <label class="block font-semibold text-stone-700 mb-1" data-i18n="cameraSelectLabel">Camera Device</label>
+                    <label class="block font-semibold text-stone-700 mb-1" data-i18n="cameraSelectLabel">Perangkat Kamera</label>
                     <select id="input-camera-device" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-stone-50 text-xs"></select>
                 </div>
 
-                <!-- Kiosk Auto-Reset Mode -->
                 <div class="flex items-center justify-between p-3 rounded-xl bg-stone-50 border border-stone-200">
                     <div>
-                        <p class="font-semibold text-stone-800 text-xs" data-i18n="kioskModeLabel">Kiosk Auto-Reset (75s)</p>
-                        <p class="text-[11px] text-stone-500" data-i18n="kioskModeDesc">Automatically return to frame gallery after idle timeout.</p>
+                        <p class="font-semibold text-stone-800 text-xs" data-i18n="kioskModeLabel">Auto-Reset Kiosk (75 dtk)</p>
+                        <p class="text-[11px] text-stone-500" data-i18n="kioskModeDesc">Kembali ke layar utama jika tidak ada aktivitas.</p>
                     </div>
                     <input id="input-kiosk-mode" type="checkbox" class="w-4 h-4 accent-amber-800 rounded">
                 </div>
 
                 <div class="pt-2 flex justify-end gap-2">
-                    <button onclick="toggleSettingsModal()" class="px-4 py-2 rounded-xl text-stone-600 hover:bg-stone-100 font-medium text-xs" data-i18n="cancelBtn">Cancel</button>
-                    <button onclick="saveSettings()" class="px-5 py-2 rounded-xl bg-amber-900 hover:bg-black text-white font-semibold text-xs" data-i18n="saveSettingsBtn">Save Settings</button>
+                    <button onclick="toggleSettingsModal()" class="px-4 py-2 rounded-xl text-stone-600 hover:bg-stone-100 font-medium text-xs" data-i18n="cancelBtn">Batal</button>
+                    <button onclick="saveSettings()" class="px-5 py-2 rounded-xl bg-amber-900 hover:bg-black text-white font-semibold text-xs" data-i18n="saveSettingsBtn">Simpan Pengaturan</button>
                 </div>
             </div>
         </div>
@@ -503,7 +749,6 @@
 
         const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxjhhiY4ulZiOyKd1CVsRLQeM74C8D9l8FsORiDg4Q-R1VAcP6D2cu7W2MUehKl7Q00/exec";
 
-        // HELPER ANTI-XSS
         function escapeHtml(str) {
             return String(str || "")
                 .replace(/&/g, "&amp;")
@@ -513,147 +758,148 @@
                 .replace(/'/g, "&#039;");
         }
 
-        // KAMUS DWIBAHASA LENGKAP (ENGLISH & BAHASA INDONESIA)
-        let currentLang = localStorage.getItem('pb_lang') || 'en';
+        // Format mata uang Rupiah (IDR) sesuai ketentuan Midtrans
+        function formatRupiah(num) {
+            return "IDR " + Number(num || 0).toLocaleString("id-ID");
+        }
+
+        // KAMUS DWIBAHASA (DEFAULT BAHASA INDONESIA UNTUK MEMUDAHKAN VERIFIKASI MIDTRANS)
+        let currentLang = localStorage.getItem('pb_lang') || 'id';
         const I18N = {
             en: {
-                changeFrameBtn: "Change Frame",
-                weddingWallBtn: "Wedding Wall",
-                step1Badge: "Step 1 • Select Frame",
-                galleryTitle: "Choose Your Wedding Frame",
-                gallerySubtitle: "Select your favorite frame design before entering the photo session.",
-                tabAll: "All Frames",
-                tabStrip3: "3-Photo Strip (Vertical)",
-                tabCard2: "4R Card • 2 Photos (Landscape)",
-                syncDriveBtn: "Refresh Frames",
-                loadingFrames: "Loading frame collection...",
-                selectedFrameLabel: "Selected Frame",
-                switchBtn: "Switch",
-                toneLabel: "Tone & Retouch Filter",
-                poseCoachLabel: "Pose Coach Idea",
-                shufflePoseBtn: "New Pose",
+                tapToStartBtn: "CHOOSE PACKAGE & START",
+                changeFrameBtn: "Packages",
+                weddingWallBtn: "Gallery",
+                galleryTitle: "Choose Frame & Package",
+                gallerySubtitle: "Select a frame design below to proceed to checkout.",
+                tabAll: "All",
+                tabStrip3: "Strip (3 Photos)",
+                tabCard2: "4R Card (2 Photos)",
+                loadingFrames: "Loading frames...",
+                qrisStepBadge: "Checkout • QRIS Payment (IDR)",
+                qrisTitle: "Scan QRIS to Start",
+                totalPayLabel: "Total Payment (IDR)",
+                waitingPaymentText: "Waiting for payment... (Auto-detecting)",
+                paymentSuccessToast: "Payment confirmed! Starting studio...",
+                cancelPayBtn: "Cancel & Choose Another Package",
+                poseCoachLabel: "Pose Idea",
+                shufflePoseBtn: "Shuffle",
                 camBlockedTitle: "Camera Access Needed",
-                camBlockedDesc: "Please allow camera permission in your browser to start the photobooth.",
-                retryCamBtn: "Try Camera Again",
-                camNotReadyToast: "Camera is still warming up, please wait a second.",
-                startBtn: "Start Photo Session",
-                retakeAllBtn: "Retake All",
-                retakeSlotHint: "Click a photo below if you want to retake a specific shot:",
-                previewTitle: "2K Print Preview",
-                waitingShots: "Waiting for shots...",
-                personalNoteLabel: "✨ Personalized Wedding Note",
+                camBlockedDesc: "Please allow camera permission in your browser to start.",
+                retryCamBtn: "Try Again",
+                camNotReadyToast: "Camera is warming up, please wait a second.",
+                startBtn: "TAKE PHOTOS",
+                retakeAllBtn: "Retake",
+                retakeSlotHint: "Tap any photo below to retake that shot:",
+                waitingShots: "Waiting...",
                 liveMotionTitle: "Live Motion Moments",
                 dlVideoBtn: "Save Video",
                 dlGifBtn: "Save GIF",
-                downloadBtn: "Download 2K (PNG)",
-                dualPrintBtn: "4R Dual Print (2×)",
-                saveQrBtn: "Save 2K & Generate QR",
-                sendEmailBtn: "Send Email",
+                downloadBtn: "Save 2K Photo",
+                dualPrintBtn: "4R Dual Print",
+                saveQrBtn: "Generate Phone QR Code",
+                emailSubHint: "Receive your 2K Photo, GIF & HD Video link directly in your inbox:",
+                sendEmailBtn: "Send Photo, GIF & Video",
                 sendingEmail: "Sending...",
-                emailSentToast: "2K Photo sent to your email!",
+                emailSentToast: "2K Photo & GIF sent to your email!",
                 invalidEmailToast: "Please enter a valid email address.",
-                guestbookTitle: "Digital Wedding Guestbook",
+                guestbookTitle: "Leave a Wedding Wish",
                 aiWishHelperBtn: "AI Wish Helper",
                 writingWish: "Writing...",
-                savingWish: "Saving...",
-                saveWishBtn: "Sign Guestbook & Post to Wall",
+                savingWish: "Posting...",
+                saveWishBtn: "Post to Wedding Wall",
                 wishSavedToast: "Thank you! Your wish is posted to the Wedding Wall.",
-                refreshWallBtn: "Refresh Feed",
+                refreshWallBtn: "Refresh",
                 wallLoadingText: "Loading latest wedding memories...",
-                stylingFrameStatus: "Styling Custom Frame...",
-                adaptiveAppliedBadge: "✨ AI-Styled Frame & Note",
-                scanQrLabel: "Scan QR to Save on Your Phone:",
-                openLinkLabel: "Open Direct Link",
-                settingsTitle: "Event & System Settings",
+                scanQrLabel: "Scan QR to Download on Phone:",
+                settingsTitle: "Photobox Settings",
                 gasUrlLabel: "Google Apps Script Web App URL",
-                coupleNameLabel: "Couple / Event Name",
+                coupleNameLabel: "Event / Couple Name",
                 eventDateLabel: "Event Date",
                 cameraSelectLabel: "Camera Device",
                 kioskModeLabel: "Kiosk Auto-Reset (75s)",
-                kioskModeDesc: "Automatically return to frame gallery after idle timeout.",
+                kioskModeDesc: "Return to welcome screen after idle.",
                 cancelBtn: "Cancel",
                 saveSettingsBtn: "Save Settings",
-                selectThisFrame: "Select Frame →",
+                selectThisFrame: "Order Frame →",
                 builtinTag: "Smart AI",
-                driveTag: "Wedding Edition",
-                strip3Desc: "3-Photo Strip (Vertical)",
-                card2Desc: "4R Card • 2 Photos (Landscape)",
-                readyStatus: "Ready • 0 / {n} Shots",
-                progressStatus: "Captured {c} / {n} Shots",
-                doneStatus: "✨ Session Complete!",
-                savingDrive: "Uploading 2K Photo...",
-                savedDrive: "Saved! Scan QR Below",
-                syncedToast: "Frame collection updated!",
+                driveTag: "Wedding",
+                strip3Desc: "3-Photo Strip",
+                card2Desc: "4R Card (2 Photos)",
+                readyStatus: "0 / {n} Shots",
+                progressStatus: "{c} / {n} Shots",
+                doneStatus: "✨ Complete!",
+                savingDrive: "Generating QR...",
+                savedDrive: "QR Ready Below!",
+                syncedToast: "Frames updated!",
                 settingsSavedToast: "Settings saved!",
                 wrongPinToast: "Incorrect Admin PIN."
             },
             id: {
-                changeFrameBtn: "Ganti Frame",
-                weddingWallBtn: "Dinding Galeri",
-                step1Badge: "Langkah 1 • Pilih Desain Frame",
-                galleryTitle: "Pilih Frame Pernikahanmu",
-                gallerySubtitle: "Pilih desain frame favoritmu sebelum masuk ke sesi foto.",
-                tabAll: "Semua Frame",
-                tabStrip3: "Strip 3 Foto (Vertikal)",
-                tabCard2: "Kartu 4R • 2 Foto (Landscape)",
-                syncDriveBtn: "Muat Ulang Frame",
+                tapToStartBtn: "PILIH PAKET & MULAI SESI",
+                changeFrameBtn: "Pilih Paket",
+                weddingWallBtn: "Galeri",
+                galleryTitle: "Pilih Desain Frame & Paket",
+                gallerySubtitle: "Pilih desain frame yang diinginkan untuk melanjutkan ke pembayaran.",
+                tabAll: "Semua",
+                tabStrip3: "Strip (3 Foto)",
+                tabCard2: "Kartu 4R (2 Foto)",
                 loadingFrames: "Memuat koleksi frame...",
-                selectedFrameLabel: "Frame Terpilih",
-                switchBtn: "Ganti",
-                toneLabel: "Filter & Retouch Wajah",
-                poseCoachLabel: "Ide Gaya Pose",
-                shufflePoseBtn: "Ganti Gaya",
+                qrisStepBadge: "Checkout & Pembayaran QRIS (IDR)",
+                qrisTitle: "Scan QRIS untuk Mulai",
+                totalPayLabel: "Total Pembayaran (IDR)",
+                waitingPaymentText: "Menunggu pembayaran... (Deteksi otomatis)",
+                paymentSuccessToast: "Pembayaran berhasil! Membuka kamera...",
+                cancelPayBtn: "Batal & Pilih Paket Lain",
+                poseCoachLabel: "Ide Gaya",
+                shufflePoseBtn: "Acak Gaya",
                 camBlockedTitle: "Akses Kamera Diperlukan",
-                camBlockedDesc: "Izinkan akses kamera pada browser untuk memulai photobooth.",
-                retryCamBtn: "Coba Kamera Lagi",
+                camBlockedDesc: "Izinkan akses kamera pada browser untuk memulai.",
+                retryCamBtn: "Coba Lagi",
                 camNotReadyToast: "Kamera sedang bersiap, tunggu sebentar...",
-                startBtn: "Mulai Sesi Foto",
-                retakeAllBtn: "Ulangi Semua",
-                retakeSlotHint: "Klik foto di bawah jika ingin mengulang pose tertentu:",
-                previewTitle: "Pratinjau Cetak 2K",
-                waitingShots: "Menunggu jepretan...",
-                personalNoteLabel: "✨ Ucapan Spesial Untukmu",
+                startBtn: "MULAI FOTO",
+                retakeAllBtn: "Ulangi",
+                retakeSlotHint: "Sentuh foto di bawah jika ingin mengulang jepretan:",
+                waitingShots: "Menunggu...",
                 liveMotionTitle: "Momen Live Motion",
                 dlVideoBtn: "Simpan Video",
                 dlGifBtn: "Simpan GIF",
-                downloadBtn: "Unduh 2K (PNG)",
-                dualPrintBtn: "Cetak Ganda 4R (2×)",
-                saveQrBtn: "Simpan 2K & Buat QR",
-                sendEmailBtn: "Kirim Email",
+                downloadBtn: "Simpan Foto 2K",
+                dualPrintBtn: "Cetak Ganda 4R",
+                saveQrBtn: "Buat QR Code HP",
+                emailSubHint: "Kirim Foto 2K, GIF & tautan Video HD langsung ke emailmu:",
+                sendEmailBtn: "Kirim Foto, GIF & Video",
                 sendingEmail: "Mengirim...",
-                emailSentToast: "Foto 2K terkirim ke emailmu!",
+                emailSentToast: "Foto 2K & GIF terkirim ke emailmu!",
                 invalidEmailToast: "Masukkan alamat email yang valid.",
-                guestbookTitle: "Buku Tamu Digital",
+                guestbookTitle: "Tulis Ucapan & Doa",
                 aiWishHelperBtn: "Bantu Tulis Doa",
                 writingWish: "Menulis...",
-                savingWish: "Menyimpan...",
-                saveWishBtn: "Kirim Doa ke Buku Tamu",
+                savingWish: "Mengirim...",
+                saveWishBtn: "Kirim ke Wedding Wall",
                 wishSavedToast: "Terima kasih! Ucapanmu tampil di Wedding Wall.",
-                refreshWallBtn: "Segarkan Galeri",
+                refreshWallBtn: "Segarkan",
                 wallLoadingText: "Memuat galeri kenangan terbaru...",
-                stylingFrameStatus: "Menyesuaikan Desain Frame...",
-                adaptiveAppliedBadge: "✨ Desain Frame & Ucapan AI",
                 scanQrLabel: "Scan QR untuk Unduh di HP:",
-                openLinkLabel: "Buka Tautan Langsung",
-                settingsTitle: "Pengaturan Acara & Sistem",
+                settingsTitle: "Pengaturan Photobox",
                 gasUrlLabel: "URL Web App Google Apps Script",
-                coupleNameLabel: "Nama Pasangan / Acara",
+                coupleNameLabel: "Nama Acara / Pasangan",
                 eventDateLabel: "Tanggal Acara",
                 cameraSelectLabel: "Perangkat Kamera",
                 kioskModeLabel: "Auto-Reset Kiosk (75 dtk)",
-                kioskModeDesc: "Otomatis kembali ke layar pilih frame jika tidak ada aktivitas.",
+                kioskModeDesc: "Kembali ke layar utama jika tidak ada aktivitas.",
                 cancelBtn: "Batal",
                 saveSettingsBtn: "Simpan Pengaturan",
-                selectThisFrame: "Pilih Frame Ini →",
+                selectThisFrame: "Pesan Frame Ini →",
                 builtinTag: "Smart AI",
-                driveTag: "Edisi Wedding",
-                strip3Desc: "Strip 3 Foto (Vertikal)",
-                card2Desc: "Kartu 4R • 2 Foto (Landscape)",
-                readyStatus: "Siap • 0 / {n} Foto",
-                progressStatus: "Terambil {c} / {n} Foto",
-                doneStatus: "✨ Sesi Foto Selesai!",
-                savingDrive: "Mengunggah Foto 2K...",
-                savedDrive: "Tersimpan! Scan QR di Bawah",
+                driveTag: "Wedding",
+                strip3Desc: "Strip 3 Foto",
+                card2Desc: "Kartu 4R (2 Foto)",
+                readyStatus: "0 / {n} Foto",
+                progressStatus: "{c} / {n} Foto",
+                doneStatus: "✨ Selesai!",
+                savingDrive: "Membuat QR...",
+                savedDrive: "QR Siap di Bawah!",
                 syncedToast: "Koleksi frame diperbarui!",
                 settingsSavedToast: "Pengaturan tersimpan!",
                 wrongPinToast: "PIN Admin salah."
@@ -662,22 +908,20 @@
 
         const POSE_IDEAS = {
             en: [
-                ["Classic Royal Smile & Warm Glance", "Sweet Finger Hearts Together", "Joyful Party Celebration Face!"],
-                ["Elegant Magazine Cover Look", "Candid Laugh Looking at Each Other", "Peace Sign & Big Grin!"],
-                ["Chin Rest Cute Pose", "Back-to-Back Cool Look", "Cheerful Toast for Kevin & Lala!"],
-                ["Formal Wedding Portrait", "Playful Wink & Peace Sign", "Group Hug & Big Laugh!"]
+                ["Classic Royal Smile", "Sweet Finger Hearts", "Joyful Party Face!"],
+                ["Magazine Cover Look", "Candid Laugh Together", "Peace Sign & Big Grin!"],
+                ["Cute Chin Rest", "Back-to-Back Cool Look", "Cheerful Toast!"]
             ],
             id: [
-                ["Senyum Elegan Klasik", "Pose Finger Heart Manis", "Ekspresi Pesta Seru & Ceria!"],
-                ["Gaya Cover Majalah Fashion", "Tawa Candid Saling Menatap", "Pose Peace & Senyum Lebar!"],
-                ["Pose Tangan di Dagu Imut", "Gaya Keren Saling Membelakangi", "Pose Bersulang untuk Kevin & Lala!"],
-                ["Potret Formal Pernikahan", "Kedipan Mata & Gaya Bebas", "Pelukan Hangat & Tawa Lepas!"]
+                ["Senyum Elegan Klasik", "Pose Finger Heart Manis", "Ekspresi Pesta Ceria!"],
+                ["Gaya Cover Majalah", "Tawa Candid Bersama", "Pose Peace & Senyum Lebar!"],
+                ["Pose Tangan di Dagu", "Gaya Keren Membelakangi", "Pose Bersulang!"]
             ]
         };
         let activePoseSet = POSE_IDEAS[currentLang][0];
 
         function t(key) {
-            return I18N[currentLang][key] || I18N.en[key] || key;
+            return I18N[currentLang][key] || I18N.id[key] || key;
         }
 
         function toggleLanguage() {
@@ -697,7 +941,6 @@
                     el.textContent = I18N[currentLang][key];
                 }
             });
-            document.getElementById('active-frame-subtitle').textContent = currentLayout === 'strip3' ? t('strip3Desc') : t('card2Desc');
             document.getElementById('pose-coach-text').textContent = `Shot #1: ${activePoseSet[0]}`;
         }
 
@@ -705,11 +948,12 @@
             const list = POSE_IDEAS[currentLang];
             activePoseSet = list[Math.floor(Math.random() * list.length)];
             document.getElementById('pose-coach-text').textContent = `Shot #1: ${activePoseSet[0]}`;
-            document.getElementById('live-pose-pill').textContent = `✨ Next: ${activePoseSet[0]}`;
+            document.getElementById('live-pose-pill').textContent = `✨ Berikutnya: ${activePoseSet[0]}`;
         }
 
-        // STATE APLIKASI
+        // STATE APLIKASI (DEFAULT MODE PEMBAYARAN AKTIF UNTUK REVIEW MIDTRANS)
         let currentLayout = 'strip3';
+        let currentFilterValue = 'natural';
         let capturedPhotos = [];
         let customFrameImage = null;
         let selectedFrameMeta = {
@@ -718,6 +962,10 @@
             layout: 'strip3',
             isBuiltin: true
         };
+        let pendingFrameAfterPayment = null;
+        let activeQrisOrderId = "";
+        let qrisPollingInterval = null;
+
         let driveFramesCache = JSON.parse(localStorage.getItem('pb_drive_frames_cache') || '[]');
         let frameDataUrlCache = {};
         let currentGalleryFilter = 'all';
@@ -733,8 +981,6 @@
         let wallCarouselAnimId = null;
         let wallCarouselDir = 1;
         let wallCarouselPaused = false;
-
-        // Kiosk Auto-Reset Timer (75 detik idle)
         let kioskInterval = null;
         let kioskSecondsLeft = 75;
 
@@ -748,7 +994,6 @@
         };
         let activeAdaptiveTheme = { ...DEFAULT_ADAPTIVE_THEME };
 
-        // Variabel Live Motion (Video & GIF)
         let motionMediaRecorder = null;
         let motionRecordedChunks = [];
         let motionVideoBlob = null;
@@ -772,6 +1017,11 @@
             adminPin: localStorage.getItem('pb_admin_pin') || '1912',
             cameraId: localStorage.getItem('pb_camera_id') || '',
             kioskMode: localStorage.getItem('pb_kiosk_mode') === 'true',
+            payMode: localStorage.getItem('pb_pay_mode') === null ? true : localStorage.getItem('pb_pay_mode') === 'true',
+            sessionPrice: parseInt(localStorage.getItem('pb_session_price') || '25000', 10),
+            bizPhone: localStorage.getItem('pb_biz_phone') || '082110960828',
+            bizEmail: localStorage.getItem('pb_biz_email') || 'kevinseagalvevo@gmail.com',
+            bizAddress: localStorage.getItem('pb_biz_address') || 'Jl. Haji Mahmud No. 35, Bintara Jaya, Bekasi Barat',
             aiCaption: "FOREVER & ALWAYS"
         };
 
@@ -787,16 +1037,186 @@
             const text = document.getElementById('toast-message');
             text.textContent = msg;
             banner.classList.remove('hidden');
-            setTimeout(() => {
-                banner.classList.remove('translate-y-4', 'opacity-0');
-            }, 10);
+            setTimeout(() => banner.classList.remove('translate-y-4', 'opacity-0'), 10);
             setTimeout(() => {
                 banner.classList.add('translate-y-4', 'opacity-0');
                 setTimeout(() => banner.classList.add('hidden'), 300);
             }, 3200);
         }
 
-        // FUNGSI RESET UI HASIL ANTAR TAMU (PERBAIKAN BUG #1, #2, #10)
+        // MODAL SYARAT & KETENTUAN, REFUND POLICY, PRIVACY, KONTAK (STANDAR MIDTRANS)
+        function openLegalModal(tab = 'tnc') {
+            const modal = document.getElementById('legal-modal');
+            const titleEl = document.getElementById('legal-modal-title');
+            const bodyEl = document.getElementById('legal-modal-body');
+
+            ['tnc', 'refund', 'privacy', 'contact'].forEach(tKey => {
+                const btn = document.getElementById(`ltab-${tKey}`);
+                btn.className = tKey === tab
+                    ? "px-3.5 py-1.5 rounded-xl bg-amber-900 text-white transition"
+                    : "px-3.5 py-1.5 rounded-xl bg-stone-100 text-stone-600 hover:bg-stone-200 transition";
+            });
+
+            if (tab === 'tnc') {
+                titleEl.textContent = "Syarat & Ketentuan Layanan";
+                bodyEl.innerHTML = `
+                    <p>Selamat datang di situs web dan layanan interaktif <strong>Lumina Studio Photobox</strong>. Dengan mengakses halaman ini dan melakukan pemesanan sesi foto, Anda menyatakan telah membaca, memahami, dan menyetujui seluruh Syarat & Ketentuan berikut:</p>
+                    <div>
+                        <h4 class="font-bold text-stone-900 mb-1">1. Deskripsi Layanan & Pemesanan</h4>
+                        <p>Lumina Studio Photobox menyediakan layanan pemotretan digital mandiri (self-service photobox) yang mencakup sesi pengambilan foto (2 atau 3 pose sesuai paket yang dipilih), pemrosesan bingkai digital resolusi tinggi (2K Ultra-HD), pembuatan Animated GIF, dan Video Live Motion.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-stone-900 mb-1">2. Harga & Mata Uang Transaksi</h4>
+                        <p>Seluruh harga paket yang tercantum pada situs web ini dinyatakan dan ditransaksikan secara resmi dalam mata uang <strong>Rupiah Indonesia (IDR)</strong>. Harga sudah termasuk biaya pemrosesan file digital dan penyimpanan tautan unduhan.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-stone-900 mb-1">3. Metode & Penyelesaian Pembayaran</h4>
+                        <p>Pembayaran dilakukan secara langsung di dalam halaman pemesanan situs web ini (tanpa dialihkan ke situs web eksternal lain) melalui metode <strong>QRIS</strong> yang diproses secara resmi oleh gateway pembayaran terdaftar (Midtrans). Sesi kamera akan otomatis aktif segera setelah pembayaran terkonfirmasi lunas.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-stone-900 mb-1">4. Pengiriman Produk Digital</h4>
+                        <p>Setelah sesi pemotretan selesai, pelanggan dapat langsung mengunduh file foto di layar perangkat, memindai QR Code untuk mengunduh ke ponsel, atau mengirimkan salinan file ke alamat email pelanggan secara instan.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-stone-900 mb-1">5. Hak Kekayaan Intelektual & Penggunaan Wajar</h4>
+                        <p>Seluruh desain bingkai digital, perangkat lunak, dan merek dagang Lumina Studio Photobox dilindungi oleh hukum yang berlaku. Pelanggan dilarang menyalahgunakan perangkat kamera atau mengunggah konten yang melanggar hukum maupun norma kesusilaan.</p>
+                    </div>
+                `;
+            } else if (tab === 'refund') {
+                titleEl.textContent = "Kebijakan Pengembalian Dana & Pembatalan";
+                bodyEl.innerHTML = `
+                    <p>Karena produk yang dihasilkan oleh <strong>Lumina Studio Photobox</strong> merupakan layanan jasa sesi pemotretan instan dan file digital yang dipersonalisasi secara langsung, ketentuan pembatalan dan pengembalian dana (refund) diatur sebagai berikut:</p>
+                    <div>
+                        <h4 class="font-bold text-stone-900 mb-1">1. Kondisi yang Memenuhi Syarat Pengembalian Dana (100% Refund)</h4>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li>Terjadi kegagalan sistem teknis pada perangkat kamera atau server sehingga sesi pemotretan gagal dijalankan setelah pembayaran QRIS berstatus berhasil (settlement).</li>
+                            <li>Terjadi pendebitan ganda (double charge) untuk satu nomor pesanan (Order ID) yang sama akibat gangguan jaringan pembayaran.</li>
+                            <li>File hasil foto digital tidak dapat diakses atau gagal terkirim akibat kesalahan sistem internal kami dan tidak dapat dipulihkan dalam waktu 1×24 jam.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-stone-900 mb-1">2. Kondisi yang Tidak Dapat Dikembalikan (Non-Refundable)</h4>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li>Sesi pemotretan telah selesai dilaksanakan dan file hasil foto telah ditampilkan serta tersedia untuk diunduh/dikirim via QR Code maupun Email.</li>
+                            <li>Ketidakpuasan subjektif atas ekspresi atau pose pribadi setelah pengguna mengonfirmasi hasil foto (pelanggan diberikan fasilitas <em>Retake / Ulang Foto</em> sebelum menyimpan hasil akhir).</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-stone-900 mb-1">3. Prosedur & Waktu Proses Pengembalian Dana</h4>
+                        <p>Pengajuan pengembalian dana dapat disampaikan maksimal <strong>3×24 jam</strong> setelah waktu transaksi dengan melampirkan bukti pembayaran QRIS (Order ID) ke email <strong>${escapeHtml(appConfig.bizEmail)}</strong> atau WhatsApp <strong>${escapeHtml(appConfig.bizPhone)}</strong>. Dana yang disetujui akan dikembalikan ke rekening bank atau e-wallet pelanggan dalam waktu <strong>3–7 hari kerja</strong>.</p>
+                    </div>
+                `;
+            } else if (tab === 'privacy') {
+                titleEl.textContent = "Kebijakan Privasi & Keamanan Data";
+                bodyEl.innerHTML = `
+                    <p><strong>Lumina Studio Photobox</strong> menghormati privasi setiap pelanggan dan tamu acara:</p>
+                    <ul class="list-disc pl-5 space-y-1.5">
+                        <li><strong>Data Transaksi:</strong> Kami hanya mencatat nomor referensi pesanan (Order ID), nominal transaksi (IDR), dan waktu pembayaran untuk keperluan verifikasi layanan. Kami tidak menyimpan PIN maupun kredensial e-wallet/rekening bank Anda.</li>
+                        <li><strong>Penyimpanan Foto & Media:</strong> Foto, GIF, dan video yang diambil selama sesi disimpan secara aman di penyimpanan cloud acara untuk memfasilitasi pengunduhan melalui QR Code dan Email pelanggan.</li>
+                        <li><strong>Penghapusan Data:</strong> Pelanggan berhak mengajukan penghapusan file foto pribadi dari galeri cloud kapan saja dengan menghubungi layanan pelanggan kami.</li>
+                    </ul>
+                `;
+            } else if (tab === 'contact') {
+                titleEl.textContent = "Informasi Kontak Bisnis Resmi";
+                bodyEl.innerHTML = `
+                    <p>Apabila Anda memiliki pertanyaan mengenai layanan, kendala transaksi QRIS, atau pengajuan pengembalian dana, silakan hubungi tim layanan pelanggan kami melalui saluran resmi berikut:</p>
+                    <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2.5 text-stone-800">
+                        <p><strong>Nama Usaha:</strong> Lumina Studio Photobox</p>
+                        <p><strong>Telepon / WhatsApp:</strong> ${escapeHtml(appConfig.bizPhone)}</p>
+                        <p><strong>Email Customer Support:</strong> ${escapeHtml(appConfig.bizEmail)}</p>
+                        <p><strong>Alamat Operasional:</strong> ${escapeHtml(appConfig.bizAddress)}</p>
+                        <p><strong>Jam Layanan Pelanggan:</strong> Senin – Minggu, Pukul 09.00 – 21.00 WIB</p>
+                    </div>
+                `;
+            }
+
+            modal.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeLegalModal() {
+            document.getElementById('legal-modal').classList.add('hidden');
+        }
+
+        // NAVIGASI LAYAR KIOSK (WELCOME -> FRAME -> QRIS -> STUDIO)
+        function setActiveScreen(screenId) {
+            ['step-welcome', 'step-frame-gallery', 'step-qris-payment', 'step-booth-studio'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+
+            const stepper = document.getElementById('kiosk-stepper');
+            const backBtn = document.getElementById('btn-back-gallery');
+            if (screenId === 'step-welcome') {
+                stepper.classList.add('hidden');
+                backBtn.classList.add('hidden');
+                backBtn.classList.remove('inline-flex');
+            } else {
+                stepper.classList.remove('hidden');
+                backBtn.classList.remove('hidden');
+                backBtn.classList.add('inline-flex');
+            }
+
+            const p1 = document.getElementById('step-pill-1');
+            const pPay = document.getElementById('step-pill-pay');
+            const aPay = document.getElementById('step-arrow-pay');
+            const p2 = document.getElementById('step-pill-2');
+            const p3 = document.getElementById('step-pill-3');
+
+            if (appConfig.payMode) {
+                pPay.classList.remove('hidden');
+                aPay.classList.remove('hidden');
+            } else {
+                pPay.classList.add('hidden');
+                aPay.classList.add('hidden');
+            }
+
+            [p1, pPay, p2, p3].forEach(el => {
+                el.className = el.classList.contains('hidden')
+                    ? 'hidden'
+                    : 'px-3 py-1 rounded-full text-stone-500 transition';
+            });
+
+            if (screenId === 'step-frame-gallery') {
+                p1.className = 'px-3 py-1 rounded-full bg-amber-900 text-white transition';
+            } else if (screenId === 'step-qris-payment') {
+                pPay.className = 'px-3 py-1 rounded-full bg-amber-900 text-white transition';
+            } else if (screenId === 'step-booth-studio') {
+                if (capturedPhotos.length >= getRequiredShots()) {
+                    p3.className = 'px-3 py-1 rounded-full bg-amber-900 text-white transition';
+                } else {
+                    p2.className = 'px-3 py-1 rounded-full bg-amber-900 text-white transition';
+                }
+            }
+        }
+
+        function goToWelcomeScreen() {
+            if (isCapturing) return;
+            stopQrisPolling();
+            stopKioskTimer();
+            resetResultUI();
+            setActiveScreen('step-welcome');
+        }
+
+        function enterFrameSelection(presetFilter = 'all') {
+            setActiveScreen('step-frame-gallery');
+            filterGalleryFrames(presetFilter);
+        }
+
+        function switchResultTab(tabName) {
+            ['qr', 'motion', 'email', 'wish'].forEach(tName => {
+                const btn = document.getElementById(`rtab-${tName}`);
+                const panel = document.getElementById(`rpanel-${tName}`);
+                if (tName === tabName) {
+                    btn.className = "py-2 rounded-lg bg-white text-amber-950 shadow-2xs transition";
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = "py-2 rounded-lg text-stone-500 hover:text-stone-800 transition";
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
         function resetResultUI() {
             lastUploadedFileId = "";
             lastUploadedDriveUrl = "";
@@ -808,7 +1228,7 @@
 
             const btnSaveDrive = document.getElementById('btn-save-drive');
             btnSaveDrive.disabled = false;
-            btnSaveDrive.innerHTML = `<i data-lucide="cloud-upload" class="w-4 h-4"></i> <span>${t('saveQrBtn')}</span>`;
+            btnSaveDrive.innerHTML = `<i data-lucide="qr-code" class="w-4 h-4"></i> <span>${t('saveQrBtn')}</span>`;
 
             document.getElementById('qr-section').classList.add('hidden');
             document.getElementById('drive-gif-link').classList.add('hidden');
@@ -817,11 +1237,11 @@
             document.getElementById('input-guest-email').value = '';
             document.getElementById('input-guest-name').value = '';
             document.getElementById('input-guest-wish').value = '';
+            switchResultTab('qr');
 
             if (window.lucide) lucide.createIcons();
         }
 
-        // PRELOAD FONT SEBELUM RENDER CANVAS (PERBAIKAN BUG #5)
         async function ensureFontsLoaded() {
             try {
                 if (document.fonts && document.fonts.load) {
@@ -834,7 +1254,6 @@
             } catch (e) {}
         }
 
-        // 1. INISIALISASI HALAMAN AWAL
         window.addEventListener('DOMContentLoaded', async () => {
             await ensureFontsLoaded();
             loadSettingsToUI();
@@ -842,14 +1261,14 @@
             renderGalleryCards();
             loadFramesFromDrive(false);
 
-            // Jika dibuka dengan ?wall=1 (untuk TV Venue), langsung tampilkan Wedding Wall
             const params = new URLSearchParams(window.location.search);
             if (params.get('wall') === '1') {
                 openWeddingWall();
+            } else if (params.get('tnc') === '1') {
+                openLegalModal('tnc');
             }
         });
 
-        // 2. GALERI PEMILIHAN FRAME DARI GOOGLE DRIVE
         async function loadFramesFromDrive(showLoading = false) {
             const gridEl = document.getElementById('frame-cards-grid');
             const loadingEl = document.getElementById('gallery-loading');
@@ -874,9 +1293,7 @@
                         localStorage.setItem('pb_drive_frames_cache', JSON.stringify(driveFramesCache));
                         if (showLoading) showToast(t('syncedToast'));
                     }
-                } catch (err) {
-                    console.warn("Background Drive sync:", err);
-                }
+                } catch (err) {}
             }
 
             if (showLoading) {
@@ -891,11 +1308,9 @@
             currentGalleryFilter = filter;
             ['all', 'strip3', 'card2'].forEach(tab => {
                 const btn = document.getElementById(`tab-${tab}`);
-                if (tab === filter) {
-                    btn.className = "px-4 py-2 rounded-xl text-xs font-semibold bg-amber-900 text-white transition";
-                } else {
-                    btn.className = "px-4 py-2 rounded-xl text-xs font-semibold bg-stone-100 text-stone-600 hover:bg-stone-200 transition";
-                }
+                btn.className = tab === filter
+                    ? "px-4 py-2 rounded-xl text-xs font-bold bg-amber-900 text-white transition"
+                    : "px-4 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-600 hover:bg-stone-200 transition";
             });
             renderGalleryCards();
         }
@@ -907,13 +1322,13 @@
             const builtinFrames = [
                 {
                     id: 'builtin-strip3',
-                    name: 'Smart Adaptive Strip (AI Styled)',
+                    name: 'Smart Adaptive Strip (3 Pose • 2K)',
                     layout: 'strip3',
                     isBuiltin: true
                 },
                 {
                     id: 'builtin-card2',
-                    name: 'Smart Adaptive 4R Card (AI Styled)',
+                    name: 'Smart Adaptive Kartu 4R (2 Pose • 2K)',
                     layout: 'card2',
                     isBuiltin: true
                 }
@@ -924,25 +1339,27 @@
                 ? allFrames
                 : allFrames.filter(f => f.layout === currentGalleryFilter);
 
+            const priceTag = appConfig.payMode ? formatRupiah(appConfig.sessionPrice) : "GRATIS";
+
             filtered.forEach(frame => {
                 const isStrip = frame.layout === 'strip3';
                 const card = document.createElement('div');
-                card.className = "group bg-white rounded-3xl p-4 border border-amber-900/10 shadow-sm hover:shadow-xl hover:border-amber-400 transition cursor-pointer flex flex-col justify-between";
-                card.onclick = () => selectFrameAndEnterStudio(frame);
+                card.className = "group bg-white rounded-3xl p-4 border border-amber-900/10 shadow-sm hover:shadow-xl hover:border-amber-500 transition cursor-pointer flex flex-col justify-between";
+                card.onclick = () => handleFrameClick(frame);
 
                 const safeName = escapeHtml(frame.name);
                 const badgeText = isStrip ? t('strip3Desc') : t('card2Desc');
                 const previewHtml = frame.isBuiltin
-                    ? `<div class="w-full h-64 rounded-2xl bg-[#fdfbf7] border-2 border-amber-300/70 flex flex-col items-center justify-center p-4 relative overflow-hidden">
-                        <div class="w-24 ${isStrip ? 'h-48' : 'h-36'} border-2 border-amber-500/60 rounded-lg flex flex-col justify-between p-1.5 bg-white shadow-xs">
+                    ? `<div class="w-full h-60 rounded-2xl bg-[#fdfbf7] border-2 border-amber-300/70 flex flex-col items-center justify-center p-4 relative overflow-hidden">
+                        <div class="w-24 ${isStrip ? 'h-44' : 'h-34'} border-2 border-amber-500/60 rounded-lg flex flex-col justify-between p-1.5 bg-white shadow-xs">
                             <div class="flex-1 bg-stone-100 rounded-xs mb-1"></div>
                             <div class="flex-1 bg-stone-100 rounded-xs ${isStrip ? 'mb-1' : ''}"></div>
                             ${isStrip ? '<div class="flex-1 bg-stone-100 rounded-xs"></div>' : ''}
                             <div class="h-3 mt-1 bg-amber-100/80 rounded-xs"></div>
                         </div>
-                        <span class="mt-3 text-[11px] font-semibold text-amber-800">${t('builtinTag')}</span>
+                        <span class="mt-3 text-[11px] font-bold text-amber-800">${t('builtinTag')}</span>
                        </div>`
-                    : `<div class="w-full h-64 rounded-2xl bg-stone-100 border border-stone-200 flex items-center justify-center p-3 overflow-hidden relative">
+                    : `<div class="w-full h-60 rounded-2xl bg-stone-100 border border-stone-200 flex items-center justify-center p-3 overflow-hidden relative">
                         <img src="${escapeHtml(frame.thumbUrl)}" alt="${safeName}" class="max-h-full w-auto object-contain rounded-lg shadow-sm group-hover:scale-105 transition duration-300" loading="lazy">
                        </div>`;
 
@@ -952,15 +1369,15 @@
                         <div class="mt-3.5 flex items-start justify-between gap-2">
                             <div>
                                 <h3 class="font-serif-wedding text-xl font-bold text-stone-900 group-hover:text-amber-800 transition">${safeName}</h3>
-                                <p class="text-xs text-stone-500 mt-0.5">${badgeText}</p>
+                                <p class="text-xs text-stone-500 mt-0.5">${badgeText} • Termasuk GIF & Video</p>
                             </div>
-                            <span class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${frame.isBuiltin ? 'bg-stone-100 text-stone-600' : 'bg-amber-100 text-amber-900'}">
-                                ${frame.isBuiltin ? t('builtinTag') : t('driveTag')}
+                            <span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold ${appConfig.payMode ? 'bg-amber-100 text-amber-950' : 'bg-emerald-50 text-emerald-700'}">
+                                ${priceTag}
                             </span>
                         </div>
                     </div>
-                    <button class="mt-4 w-full py-2.5 rounded-xl bg-stone-900 group-hover:bg-amber-800 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
-                        <span>${t('selectThisFrame')}</span>
+                    <button class="mt-4 w-full py-3 rounded-2xl bg-stone-900 group-hover:bg-amber-800 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                        <span>${appConfig.payMode ? `Pesan & Bayar (${priceTag}) →` : t('selectThisFrame')}</span>
                     </button>
                 `;
                 gridEl.appendChild(card);
@@ -969,7 +1386,150 @@
             if (window.lucide) lucide.createIcons();
         }
 
-        // 3. MASUK KE STUDIO KAMERA INSTAN
+        // HANDLER KLIK FRAME
+        function handleFrameClick(frame) {
+            if (appConfig.payMode) {
+                openQrisPaymentScreen(frame);
+            } else {
+                selectFrameAndEnterStudio(frame);
+            }
+        }
+
+        // LAYAR QRIS PAY-PER-PHOTO & AUTO-POLLING PEMBAYARAN (DI DALAM HALAMAN YANG SAMA)
+        async function openQrisPaymentScreen(frame) {
+            pendingFrameAfterPayment = frame;
+            stopQrisPolling();
+            setActiveScreen('step-qris-payment');
+
+            document.getElementById('qris-frame-label').textContent = `Paket: ${frame.name} (${frame.layout === 'strip3' ? t('strip3Desc') : t('card2Desc')})`;
+            document.getElementById('qris-amount-display').textContent = formatRupiah(appConfig.sessionPrice);
+            document.getElementById('qris-loading-spinner').classList.remove('hidden');
+            document.getElementById('qris-qr-container').classList.add('hidden');
+            document.getElementById('btn-simulate-paid').classList.add('hidden');
+            document.getElementById('qris-status-text').textContent = t('waitingPaymentText');
+
+            try {
+                const res = await fetch(appConfig.gasUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: backendPayload({
+                        action: 'create_qris',
+                        amount: appConfig.sessionPrice,
+                        frameName: frame.name
+                    })
+                });
+                const data = await res.json();
+
+                document.getElementById('qris-loading-spinner').classList.add('hidden');
+                document.getElementById('qris-qr-container').classList.remove('hidden');
+
+                if (data.status === 'success') {
+                    activeQrisOrderId = data.orderId;
+                    document.getElementById('qris-order-id').textContent = `ORDER: ${data.orderId}`;
+
+                    const qrBox = document.getElementById('qris-code-box');
+                    const qrImg = document.getElementById('qris-image-direct');
+                    qrBox.innerHTML = '';
+                    qrImg.classList.add('hidden');
+
+                    if (data.qrImageUrl) {
+                        qrImg.src = data.qrImageUrl;
+                        qrImg.classList.remove('hidden');
+                    } else if (data.qrString) {
+                        new QRCode(qrBox, {
+                            text: data.qrString,
+                            width: 210,
+                            height: 210,
+                            colorDark: "#1c1917",
+                            colorLight: "#ffffff",
+                            correctLevel: QRCode.CorrectLevel.M
+                        });
+                    }
+
+                    if (data.provider === 'builtin') {
+                        document.getElementById('btn-simulate-paid').classList.remove('hidden');
+                    }
+
+                    startQrisPolling();
+                } else {
+                    showToast("QRIS Error: " + (data.message || "Gagal memuat QRIS"));
+                }
+            } catch (err) {
+                document.getElementById('qris-loading-spinner').classList.add('hidden');
+                showToast("Kendala jaringan saat membuat kode QRIS.");
+            }
+        }
+
+        function startQrisPolling() {
+            stopQrisPolling();
+            qrisPollingInterval = setInterval(async () => {
+                if (!activeQrisOrderId) return;
+                try {
+                    const res = await fetch(appConfig.gasUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: backendPayload({
+                            action: 'check_qris_status',
+                            orderId: activeQrisOrderId
+                        })
+                    });
+                    const data = await res.json();
+                    if (data.status === 'success' && data.paid) {
+                        onQrisPaymentConfirmed();
+                    }
+                } catch (e) {}
+            }, 3000);
+        }
+
+        async function simulateQrisPaid() {
+            if (!activeQrisOrderId) return;
+            const btn = document.getElementById('btn-simulate-paid');
+            btn.disabled = true;
+            btn.textContent = "Memverifikasi pembayaran...";
+            try {
+                const res = await fetch(appConfig.gasUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: backendPayload({
+                        action: 'check_qris_status',
+                        orderId: activeQrisOrderId,
+                        simulatePaid: true
+                    })
+                });
+                const data = await res.json();
+                if (data.status === 'success' && data.paid) {
+                    onQrisPaymentConfirmed();
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "✓ Simulasi Pembayaran Berhasil (Mode Demo / Sandbox)";
+            }
+        }
+
+        function onQrisPaymentConfirmed() {
+            stopQrisPolling();
+            showToast(t('paymentSuccessToast'));
+            if (pendingFrameAfterPayment) {
+                selectFrameAndEnterStudio(pendingFrameAfterPayment);
+                pendingFrameAfterPayment = null;
+            }
+        }
+
+        function stopQrisPolling() {
+            if (qrisPollingInterval) {
+                clearInterval(qrisPollingInterval);
+                qrisPollingInterval = null;
+            }
+        }
+
+        function cancelQrisAndBack() {
+            stopQrisPolling();
+            activeQrisOrderId = "";
+            pendingFrameAfterPayment = null;
+            setActiveScreen('step-frame-gallery');
+        }
+
+        // MASUK KE STUDIO KAMERA
         async function selectFrameAndEnterStudio(frame) {
             stopKioskTimer();
             resetResultUI();
@@ -981,14 +1541,10 @@
             customFrameImage = null;
             activeAdaptiveTheme = { ...DEFAULT_ADAPTIVE_THEME };
 
-            document.getElementById('step-frame-gallery').classList.add('hidden');
-            document.getElementById('step-booth-studio').classList.remove('hidden');
-            document.getElementById('btn-back-gallery').classList.remove('hidden');
-            document.getElementById('btn-back-gallery').classList.add('inline-flex');
+            setActiveScreen('step-booth-studio');
 
             document.getElementById('active-frame-title').textContent = frame.name;
-            document.getElementById('active-frame-subtitle').textContent = currentLayout === 'strip3' ? t('strip3Desc') : t('card2Desc');
-            document.getElementById('preview-badge').textContent = currentLayout === 'strip3' ? '1200 × 3600 px (2K)' : '2400 × 3600 px (2K)';
+            document.getElementById('preview-badge').textContent = currentLayout === 'strip3' ? '1200 × 3600 (2K)' : '2400 × 3600 (2K)';
 
             const dualBtn = document.getElementById('btn-dl-dual-4r');
             if (currentLayout === 'strip3') {
@@ -1002,7 +1558,6 @@
             document.getElementById('thumbnails-container').classList.add('hidden');
             document.getElementById('result-actions').classList.add('hidden');
             document.getElementById('ai-wish-card').classList.add('hidden');
-            document.getElementById('motion-preview-card').classList.add('hidden');
             document.getElementById('btn-reset-session').classList.add('hidden');
 
             if (!video.srcObject) {
@@ -1039,22 +1594,19 @@
                             img.src = data.dataUrl;
                         }
                     })
-                    .catch(e => console.warn("Background frame load:", e));
+                    .catch(e => {});
                 }
             }
         }
 
         function backToFrameGallery() {
             if (isCapturing) return;
+            stopQrisPolling();
             stopKioskTimer();
             resetResultUI();
-            document.getElementById('step-booth-studio').classList.add('hidden');
-            document.getElementById('step-frame-gallery').classList.remove('hidden');
-            document.getElementById('btn-back-gallery').classList.add('hidden');
-            document.getElementById('btn-back-gallery').classList.remove('inline-flex');
+            setActiveScreen('step-frame-gallery');
         }
 
-        // KAMERA DENGAN CONSTRAINT FLEKSIBEL & PEMULIHAN OVERLAY ERROR (PERBAIKAN BUG #3 & #6)
         async function initCamera() {
             const errOverlay = document.getElementById('camera-error');
             try {
@@ -1076,7 +1628,6 @@
                 try {
                     stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
                 } catch (firstErr) {
-                    // Fallback jika deviceId/facingMode tidak cocok
                     stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
                 }
 
@@ -1085,7 +1636,6 @@
                 applyLiveFilter();
                 populateCameraDevices();
             } catch (err) {
-                console.error("Camera error:", err);
                 errOverlay.classList.remove('hidden');
             }
         }
@@ -1095,11 +1645,11 @@
                 const devices = await navigator.mediaDevices.enumerateDevices();
                 const videoInputs = devices.filter(d => d.kind === 'videoinput');
                 const selectEl = document.getElementById('input-camera-device');
-                selectEl.innerHTML = `<option value="">Default Camera</option>`;
+                selectEl.innerHTML = `<option value="">Kamera Default</option>`;
                 videoInputs.forEach((cam, idx) => {
                     const opt = document.createElement('option');
                     opt.value = cam.deviceId;
-                    opt.textContent = cam.label || `Camera ${idx + 1}`;
+                    opt.textContent = cam.label || `Kamera ${idx + 1}`;
                     if (cam.deviceId === appConfig.cameraId) opt.selected = true;
                     selectEl.appendChild(opt);
                 });
@@ -1134,15 +1684,25 @@
             }
         }
 
+        function selectFilterPill(filterType) {
+            currentFilterValue = filterType;
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                if (btn.getAttribute('data-filter') === filterType) {
+                    btn.className = "filter-pill shrink-0 px-4 py-2.5 rounded-2xl text-xs font-bold bg-amber-900 text-white transition";
+                } else {
+                    btn.className = "filter-pill shrink-0 px-4 py-2.5 rounded-2xl text-xs font-bold bg-white text-stone-700 border border-stone-200 hover:bg-stone-100 transition";
+                }
+            });
+            applyLiveFilter();
+        }
+
         function applyLiveFilter() {
-            const filterType = document.getElementById('filter-select').value;
-            video.style.filter = getCanvasFilterString(filterType);
+            video.style.filter = getCanvasFilterString(currentFilterValue);
             if (capturedPhotos.length > 0) {
                 renderCompositeCanvas();
             }
         }
 
-        // HELPER DRAW VIDEO WITH COVER-CROP (MENCEGAH VIDEO/GIF GEPENG - BUG #7)
         function drawMirroredCoverVideo(targetCtx, targetW, targetH, filterStr) {
             const vw = video.videoWidth || 1280;
             const vh = video.videoHeight || 720;
@@ -1170,7 +1730,7 @@
             targetCtx.restore();
         }
 
-        // 4. ALUR SESI JEPRET BERUNTUN + POSE COACH + NON-BLOCKING AI (BUG #11 & #12)
+        // SESI JEPRET BERUNTUN
         async function startPhotoSession() {
             if (isCapturing) return;
             if (!video.srcObject || video.readyState < 2 || video.videoWidth === 0) {
@@ -1189,7 +1749,6 @@
             document.getElementById('btn-start-session').classList.add('opacity-50');
             document.getElementById('result-actions').classList.add('hidden');
             document.getElementById('ai-wish-card').classList.add('hidden');
-            document.getElementById('motion-preview-card').classList.add('hidden');
 
             startLiveMotionRecording();
 
@@ -1217,7 +1776,6 @@
 
             stopLiveMotionRecording();
 
-            // Tampilkan hasil langsung agar tamu tidak menunggu layar kosong (Non-blocking AI)
             isCapturing = false;
             document.getElementById('btn-start-session').disabled = false;
             document.getElementById('btn-start-session').classList.remove('opacity-50');
@@ -1225,12 +1783,12 @@
             document.getElementById('result-actions').classList.remove('hidden');
             document.getElementById('ai-status-text').textContent = t('doneStatus');
             document.getElementById('live-pose-pill').textContent = t('doneStatus');
+            setActiveScreen('step-booth-studio');
 
             if (appConfig.kioskMode) {
                 startKioskTimer();
             }
 
-            // Jalankan styling AI di latar belakang tanpa memblokir tombol tamu
             if (selectedFrameMeta.isBuiltin && appConfig.gasUrl && capturedPhotos.length > 0) {
                 generateAdaptiveBuiltinFrame(capturedPhotos[capturedPhotos.length - 1]);
             } else if (appConfig.gasUrl && capturedPhotos.length > 0) {
@@ -1238,7 +1796,6 @@
             }
         }
 
-        // GENERATOR FRAME ADAPTIF (MAKSIMAL 10 DETIK TIMEOUT)
         async function generateAdaptiveBuiltinFrame(sampleCanvas) {
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 10000);
@@ -1271,15 +1828,12 @@
                     renderCompositeCanvas();
 
                     const wishCard = document.getElementById('ai-wish-card');
-                    const wishBadge = document.getElementById('ai-wish-badge');
                     const wishText = document.getElementById('ai-wish-text');
-                    wishBadge.textContent = t('adaptiveAppliedBadge');
                     wishText.textContent = `"${data.theme.caption || appConfig.aiCaption}"`;
                     wishCard.classList.remove('hidden');
                 }
             } catch (err) {
                 clearTimeout(timeoutId);
-                console.warn("Adaptive frame fallback:", err);
             }
         }
 
@@ -1304,18 +1858,13 @@
                 if (data.caption) {
                     appConfig.aiCaption = data.caption.toUpperCase();
                     const wishCard = document.getElementById('ai-wish-card');
-                    const wishBadge = document.getElementById('ai-wish-badge');
                     const wishText = document.getElementById('ai-wish-text');
-                    wishBadge.textContent = t('personalNoteLabel');
                     wishText.textContent = `"${data.caption}"`;
                     wishCard.classList.remove('hidden');
                 }
-            } catch (err) {
-                console.warn("AI caption fallback:", err);
-            }
+            } catch (err) {}
         }
 
-        // ENGINE PEREKAM LIVE MOTION (COVER-CROP + EKSTENSI & KECEPATAN AKURAT - BUG #7, #8, #13, #14)
         function startLiveMotionRecording() {
             motionRecordedChunks = [];
             motionGifFrames = [];
@@ -1326,7 +1875,7 @@
                 motionVideoBlobUrl = null;
             }
 
-            const filterStr = getCanvasFilterString(document.getElementById('filter-select').value);
+            const filterStr = getCanvasFilterString(currentFilterValue);
             recordingCanvas.width = 960;
             recordingCanvas.height = 720;
             const rCtx = recordingCanvas.getContext('2d');
@@ -1354,9 +1903,7 @@
                     document.getElementById('motion-video-player').src = motionVideoBlobUrl;
                 };
                 motionMediaRecorder.start(200);
-            } catch (e) {
-                console.warn("MediaRecorder fallback:", e);
-            }
+            } catch (e) {}
 
             const gifSnapCanvas = document.createElement('canvas');
             gifSnapCanvas.width = 480;
@@ -1377,13 +1924,11 @@
                 motionMediaRecorder.stop();
             }
 
-            const motionCard = document.getElementById('motion-preview-card');
             const badge = document.getElementById('motion-status-badge');
             const gifPlayer = document.getElementById('motion-gif-player');
             const gifLoading = document.getElementById('gif-loading-text');
             const btnGif = document.getElementById('btn-dl-gif');
 
-            motionCard.classList.remove('hidden');
             gifPlayer.classList.add('hidden');
             gifLoading.classList.remove('hidden');
             if (btnGif) {
@@ -1438,7 +1983,6 @@
             link.click();
         }
 
-        // RETAKE SATU SLOT TERTENTU + RESET QR LAMA (PERBAIKAN BUG #10)
         async function retakeSingleShot(index) {
             if (isCapturing) return;
             stopKioskTimer();
@@ -1484,8 +2028,8 @@
                 img.className = "w-full h-full object-cover";
 
                 const overlay = document.createElement('div');
-                overlay.className = "absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center text-white text-xs font-semibold";
-                overlay.innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4 mb-1"></i> Retake #${idx + 1}`;
+                overlay.className = "absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center text-white text-xs font-bold";
+                overlay.innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4 mb-1"></i> Ulang #${idx + 1}`;
 
                 wrapper.appendChild(img);
                 wrapper.appendChild(overlay);
@@ -1504,15 +2048,14 @@
             document.getElementById('thumbnails-container').classList.add('hidden');
             document.getElementById('result-actions').classList.add('hidden');
             document.getElementById('ai-wish-card').classList.add('hidden');
-            document.getElementById('motion-preview-card').classList.add('hidden');
             document.getElementById('btn-reset-session').classList.add('hidden');
+            setActiveScreen('step-booth-studio');
             renderCompositeCanvas();
         }
 
-        // 6. ENGINE PENGGABUNGAN FOTO & TEMPLATE WEDDING 2K ULTRA-HD
+        // ENGINE PENGGABUNGAN FOTO 2K ULTRA-HD
         function renderCompositeCanvas() {
-            const filterType = document.getElementById('filter-select').value;
-            const filterStr = getCanvasFilterString(filterType);
+            const filterStr = getCanvasFilterString(currentFilterValue);
             const theme = activeAdaptiveTheme;
             const hasCustomOverlay = Boolean(customFrameImage);
 
@@ -1617,7 +2160,7 @@
                 context.fillStyle = "#f2ece1";
                 context.fillRect(slot.x, slot.y, slot.w, slot.h);
                 context.fillStyle = "#b09c82";
-                context.font = "500 32px 'Plus Jakarta Sans', sans-serif";
+                context.font = "600 32px 'Plus Jakarta Sans', sans-serif";
                 context.textAlign = "center";
                 context.fillText(`${t('waitingShots')} (#${number})`, slot.x + slot.w / 2, slot.y + slot.h / 2);
             }
@@ -1683,7 +2226,6 @@
             context.restore();
         }
 
-        // HELPER KONVERSI BLOB KE DATA URL UNTUK UPLOAD VIDEO KE DRIVE
         function blobToDataUrl(blob) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
@@ -1693,13 +2235,11 @@
             });
         }
 
-        // HELPER UPLOAD SEMUA ASET (FOTO 2K, GIF, VIDEO) KE SUBFOLDER DRIVE MASING-MASING
         async function ensureAllMediaUploadedToDrive() {
             const cleanCouple = appConfig.coupleName.replace(/[^a-zA-Z0-9]/g, '');
             const stamp = Date.now();
             const tasks = [];
 
-            // 1. Upload Foto 2K ke subfolder Photos_2K
             if (!lastUploadedFileId) {
                 const finalDataUrl = finalCanvas.toDataURL('image/jpeg', 0.94);
                 const photoName = `Wedding_2K_${cleanCouple}_${stamp}.jpg`;
@@ -1727,7 +2267,6 @@
                 );
             }
 
-            // 2. Upload Animated GIF ke subfolder Live_GIFs (jika siap)
             if (!lastUploadedGifId && motionGifDataUrl) {
                 const gifName = `Wedding_GIF_${cleanCouple}_${stamp}.gif`;
                 tasks.push(
@@ -1748,11 +2287,10 @@
                             lastUploadedGifUrl = res.viewUrl || "";
                         }
                     })
-                    .catch(e => console.warn("GIF upload skipped:", e))
+                    .catch(e => {})
                 );
             }
 
-            // 3. Upload HD Video ke subfolder Live_Videos (jika tersedia)
             if (!lastUploadedVideoId && motionVideoBlob && motionVideoBlob.size < 16000000) {
                 tasks.push(
                     blobToDataUrl(motionVideoBlob).then(videoDataUrl => {
@@ -1775,14 +2313,13 @@
                             lastUploadedVideoUrl = res.viewUrl || "";
                         }
                     })
-                    .catch(e => console.warn("Video upload skipped:", e))
+                    .catch(e => {})
                 );
             }
 
             await Promise.all(tasks);
         }
 
-        // 8. SIMPAN KE GOOGLE DRIVE (3 SUBFOLDER) & BUAT QR CODE
         async function processAndUploadToCloud() {
             resetKioskIdle();
             if (!appConfig.gasUrl) {
@@ -1827,20 +2364,19 @@
                     }
 
                     qrSection.classList.remove('hidden');
-                    btn.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-700"></i> <span>${t('savedDrive')}</span>`;
+                    btn.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-300"></i> <span>${t('savedDrive')}</span>`;
                     if (window.lucide) lucide.createIcons();
                 } else {
                     throw new Error("Upload failed");
                 }
             } catch (err) {
-                showToast("Upload failed: " + err.message);
+                showToast("Upload gagal: " + err.message);
                 btn.disabled = false;
                 btn.innerHTML = originalHTML;
                 if (window.lucide) lucide.createIcons();
             }
         }
 
-        // 9. KIRIM HASIL FOTO 2K, GIF & VIDEO KE EMAIL TAMU
         async function sendPhotoToEmail() {
             resetKioskIdle();
             const emailInput = document.getElementById('input-guest-email');
@@ -1859,11 +2395,10 @@
             const btn = document.getElementById('btn-send-email');
             const originalHTML = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> <span>${t('sendingEmail')}</span>`;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>${t('sendingEmail')}</span>`;
             if (window.lucide) lucide.createIcons();
 
             try {
-                // Pastikan Foto 2K, GIF, dan Video sudah tersimpan ke subfolder Drive
                 await ensureAllMediaUploadedToDrive();
 
                 const fileName = `Wedding_2K_${appConfig.coupleName.replace(/[^a-zA-Z0-9]/g, '')}_${Date.now()}.jpg`;
@@ -1905,7 +2440,6 @@
             }
         }
 
-        // 10. DIGITAL WEDDING GUESTBOOK & AI WISH HELPER
         async function generateAiGuestWish() {
             resetKioskIdle();
             const btn = document.getElementById('btn-ai-wish');
@@ -1922,16 +2456,13 @@
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: backendPayload({
                         action: 'ai_generate_wish',
-                        guestName: nameInput.value.trim() || 'A Loving Friend',
+                        guestName: nameInput.value.trim() || 'Sahabat',
                         lang: currentLang
                     })
                 });
                 const data = await res.json();
                 if (data.wish) {
                     wishInput.value = data.wish;
-                    if (data.status === 'fallback' && data.debug) {
-                        showToast("Gemini Info: " + data.debug);
-                    }
                 }
             } catch (e) {
                 wishInput.value = currentLang === 'en'
@@ -1948,7 +2479,7 @@
             resetKioskIdle();
             const nameInput = document.getElementById('input-guest-name');
             const wishInput = document.getElementById('input-guest-wish');
-            const guestName = nameInput.value.trim() || 'Wedding Guest';
+            const guestName = nameInput.value.trim() || 'Tamu Acara';
             const wish = wishInput.value.trim();
 
             if (!wish) {
@@ -1963,21 +2494,7 @@
             if (window.lucide) lucide.createIcons();
 
             try {
-                if (!lastUploadedDriveUrl && appConfig.gasUrl) {
-                    const finalDataUrl = finalCanvas.toDataURL('image/jpeg', 0.92);
-                    const fileName = `Wedding_2K_${appConfig.coupleName.replace(/[^a-zA-Z0-9]/g, '')}_${Date.now()}.jpg`;
-                    const upRes = await fetch(appConfig.gasUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: backendPayload({ action: 'upload', image: finalDataUrl, fileName: fileName })
-                    });
-                    const upData = await upRes.json();
-                    if (upData.status === 'success') {
-                        lastUploadedFileId = upData.fileId || "";
-                        lastUploadedDriveUrl = upData.viewUrl;
-                        lastUploadedThumbUrl = upData.thumbUrl || "";
-                    }
-                }
+                await ensureAllMediaUploadedToDrive();
 
                 const res = await fetch(appConfig.gasUrl, {
                     method: 'POST',
@@ -1995,10 +2512,10 @@
                     showToast(t('wishSavedToast'));
                     wishInput.value = '';
                 } else {
-                    throw new Error(result.message || "Failed to save wish");
+                    throw new Error(result.message || "Gagal menyimpan ucapan");
                 }
             } catch (err) {
-                showToast("Guestbook error: " + err.message);
+                showToast("Buku Tamu error: " + err.message);
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = origHtml;
@@ -2006,7 +2523,7 @@
             }
         }
 
-        // 11. LIVE WEDDING WALL (HORIZONTAL AUTO-CAROUSEL + AUTO-REFRESH + ESCAPE XSS)
+        // LIVE WEDDING WALL
         function openWeddingWall() {
             stopKioskTimer();
             document.getElementById('wall-couple-name').textContent = appConfig.coupleName;
@@ -2079,7 +2596,7 @@
 
                 if (data.status === 'success' && Array.isArray(data.items) && data.items.length > 0) {
                     track.innerHTML = '';
-                    counter.textContent = `${data.items.length} Memories`;
+                    counter.textContent = `${data.items.length} Kenangan`;
                     data.items.forEach(item => {
                         const card = document.createElement('div');
                         card.className = "shrink-0 w-72 sm:w-80 bg-stone-900/90 border border-amber-500/20 rounded-3xl overflow-hidden flex flex-col justify-between shadow-2xl transition-transform duration-300 hover:scale-[1.02] hover:border-amber-400/50";
@@ -2095,17 +2612,13 @@
                         track.appendChild(card);
                     });
                 } else if (!silent) {
-                    track.innerHTML = `<div class="w-full text-center py-12 text-stone-400 text-sm">No photos uploaded yet. Be the first to take a photo!</div>`;
+                    track.innerHTML = `<div class="w-full text-center py-12 text-stone-400 text-sm">Belum ada foto yang diunggah.</div>`;
                 }
             } catch (e) {
                 loading.classList.add('hidden');
-                if (!silent) {
-                    track.innerHTML = `<div class="w-full text-center py-12 text-rose-400 text-sm">Unable to load gallery feed.</div>`;
-                }
             }
         }
 
-        // 12. UNDUH STRIP & DUAL PRINT 4R (2x6 DOUBLE CUT)
         function downloadStrip() {
             resetKioskIdle();
             const link = document.createElement('a');
@@ -2142,7 +2655,7 @@
             link.click();
         }
 
-        // 13. SMART KIOSK IDLE TIMER (RESET SAAT ADA AKTIVITAS, TIDAK PERNAH MACET - BUG #4)
+        // KIOSK IDLE TIMER
         function startKioskTimer() {
             stopKioskTimer();
             kioskSecondsLeft = 75;
@@ -2157,7 +2670,7 @@
                 text.textContent = `${kioskSecondsLeft}s`;
                 if (kioskSecondsLeft <= 0) {
                     stopKioskTimer();
-                    backToFrameGallery();
+                    goToWelcomeScreen();
                 }
             }, 1000);
         }
@@ -2178,7 +2691,6 @@
             document.getElementById('kiosk-timer-badge').classList.remove('inline-flex');
         }
 
-        // HELPER UI & ADMIN PIN SETTINGS
         function runCountdown(seconds) {
             return new Promise((resolve) => {
                 const overlay = document.getElementById('countdown-overlay');
@@ -2243,7 +2755,24 @@
             document.getElementById('input-api-token').value = appConfig.apiToken;
             document.getElementById('input-new-pin').value = appConfig.adminPin;
             document.getElementById('input-kiosk-mode').checked = appConfig.kioskMode;
-            document.getElementById('header-event-subtitle').textContent = `The Wedding of ${appConfig.coupleName} • ${appConfig.eventDate}`;
+            document.getElementById('input-pay-mode').checked = appConfig.payMode;
+            document.getElementById('input-session-price').value = appConfig.sessionPrice;
+            document.getElementById('input-biz-phone').value = appConfig.bizPhone;
+            document.getElementById('input-biz-email').value = appConfig.bizEmail;
+            document.getElementById('input-biz-address').value = appConfig.bizAddress;
+
+            const priceStr = formatRupiah(appConfig.sessionPrice);
+            document.getElementById('header-event-subtitle').textContent = `${appConfig.coupleName} • ${appConfig.eventDate}`;
+            document.getElementById('welcome-price-badge').textContent = appConfig.payMode
+                ? `LAYANAN DIGITAL PHOTOBOX • MULAI ${priceStr} / SESI`
+                : `EDISI ACARA GRATIS • ${appConfig.coupleName.toUpperCase()}`;
+
+            document.getElementById('card-price-strip').textContent = appConfig.payMode ? priceStr : "GRATIS";
+            document.getElementById('card-price-card2').textContent = appConfig.payMode ? priceStr : "GRATIS";
+
+            document.getElementById('footer-phone').textContent = `WhatsApp / Telp: ${appConfig.bizPhone}`;
+            document.getElementById('footer-email').textContent = `Email: ${appConfig.bizEmail}`;
+            document.getElementById('footer-address').textContent = appConfig.bizAddress;
         }
 
         function saveSettings() {
@@ -2255,6 +2784,11 @@
             appConfig.adminPin = document.getElementById('input-new-pin').value.trim() || '1912';
             appConfig.cameraId = document.getElementById('input-camera-device').value;
             appConfig.kioskMode = document.getElementById('input-kiosk-mode').checked;
+            appConfig.payMode = document.getElementById('input-pay-mode').checked;
+            appConfig.sessionPrice = Math.max(1000, parseInt(document.getElementById('input-session-price').value, 10) || 25000);
+            appConfig.bizPhone = document.getElementById('input-biz-phone').value.trim() || '082110960828';
+            appConfig.bizEmail = document.getElementById('input-biz-email').value.trim() || 'kevinseagalvevo@gmail.com';
+            appConfig.bizAddress = document.getElementById('input-biz-address').value.trim() || 'Jl. Haji Mahmud No. 35, Bintara Jaya, Bekasi Barat';
 
             localStorage.setItem('pb_gas_url', appConfig.gasUrl);
             localStorage.setItem('pb_couple_name', appConfig.coupleName);
@@ -2263,15 +2797,20 @@
             localStorage.setItem('pb_admin_pin', appConfig.adminPin);
             localStorage.setItem('pb_camera_id', appConfig.cameraId);
             localStorage.setItem('pb_kiosk_mode', appConfig.kioskMode);
+            localStorage.setItem('pb_pay_mode', appConfig.payMode);
+            localStorage.setItem('pb_session_price', appConfig.sessionPrice);
+            localStorage.setItem('pb_biz_phone', appConfig.bizPhone);
+            localStorage.setItem('pb_biz_email', appConfig.bizEmail);
+            localStorage.setItem('pb_biz_address', appConfig.bizAddress);
 
-            document.getElementById('header-event-subtitle').textContent = `The Wedding of ${appConfig.coupleName} • ${appConfig.eventDate}`;
+            loadSettingsToUI();
+            renderGalleryCards();
 
             toggleSettingsModal();
             if (oldCam !== appConfig.cameraId && video.srcObject) {
                 initCamera();
             }
             renderCompositeCanvas();
-            loadFramesFromDrive(true);
             showToast(t('settingsSavedToast'));
         }
     </script>
